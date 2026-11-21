@@ -13,7 +13,7 @@
 
 ## 2026-11-21 原稿归档与呈现规范
 
-基线 `e187209`，工作分支 `docs/design-source-and-presentation`。
+基线 `e187209`，工作分支 `docs/design-source-and-presentation`。交付见 [PR #3](https://github.com/huhaoyang-123/the-chain-of-trust/pull/3)。
 
 - 将用户指定的 Word 原稿全文转换为 Markdown，并加入仓库文档索引。正文 158 段、3 张表、45 条列表项和 5 处现实对照引文逐项比对。
 - 完成美术、文字和叙事规范草案。现有试局的老周开场、临时台词和木桌方案作为差异记录。后续关卡开发以原稿的角色、出场顺序、石台与场景文字为参照。
