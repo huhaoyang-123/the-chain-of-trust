@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f4e9">
+    <meta name="description" content="在河畔集市亲手完成一笔交易，看看信任如何改变结果。">
+    <title>信任链 · 陌生人的集市</title>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="frame masthead-inner">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>信任链</span>
+        <span class="chapter">第 1 关 <span aria-hidden="true">/</span> 交易试局</span>
+        <button type="button" class="reset control" id="reset">↻ <span>重置试局</span></button>
+      </div>
+    </header>
+    <main class="frame">
+      <header class="introduction">
+        <h1>陌生人的集市</h1>
+        <p>在河畔集市遇见老周。选好要装进包裹的东西，两人同时开包。</p>
+      </header>
+      <div class="game-layout">
+        <section class="play-area" aria-label="集市交易">
+          <div class="stage" id="stage" data-phase="ready">
+            <div class="place"><span class="place-dot" aria-hidden="true"></span> 河畔集市</div>
+            <div class="dialogue" aria-hidden="true">
+              <span class="speaker">老周</span>
+              <span id="dialogue">客官，咱们一起开包吧。</span>
+            </div>
+            <div class="merchant-wrap" aria-hidden="true">
+              <div class="merchant-shadow"></div>
+              <img id="merchant" class="merchant" src="/assets/merchant-zhou.webp" alt="">
+            </div>
+            <div class="counter" aria-hidden="true"></div>
+            <div class="parcels" aria-hidden="true">
+              <div class="parcel-slot">
+                <div class="parcel" id="player-parcel" data-item="closed"><div class="item"></div></div>
+                <span class="parcel-label">你的包裹</span>
+              </div>
+              <div class="parcel-slot">
+                <div class="parcel" id="zhou-parcel" data-item="closed"><div class="item"></div></div>
+                <span class="parcel-label">老周的包裹</span>
+              </div>
+            </div>
+            <div class="coins" id="coins" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </div>
+            <div class="payout-floats" aria-hidden="true"><span></span><span></span></div>
+            <button class="control skip" type="button" id="skip" hidden>跳过动画</button>
+          </div>
+          <div class="choice-strip" id="choices">
+            <div class="choice-intro"><strong>你的包裹</strong><span>选一种东西放进去</span></div>
+            <div class="choice-buttons">
+              <button class="choice choice-ship" id="ship" type="button">
+                <span class="choice-icon" aria-hidden="true"><i class="icon-goods"></i></span>
+                <span>发货</span>
+              </button>
+              <button class="choice choice-stone" id="stone" type="button">
+                <span class="choice-icon" aria-hidden="true"><i class="icon-stone"></i></span>
+                <span>发石头</span>
+              </button>
+            </div>
+          </div>
+          <div class="choice-strip" id="replay" hidden>
+            <div class="choice-intro"><strong>交易完成</strong><span>重来可试试另一个选择</span></div>
+            <button type="button" class="choice choice-ship play-again" id="play-again">再试一笔 <span aria-hidden="true">↻</span></button>
+          </div>
+        </section>
+        <aside class="trade-note" aria-label="钱袋与交易记录">
+          <div class="notepad">
+            <div class="note-head"><span aria-hidden="true"></span><h2>集市账页</h2></div>
+            <div class="balances">
+              <div class="balance balance-player">
+                <span>你的钱袋</span>
+                <strong><span class="coin" aria-hidden="true"></span><span id="player-wallet">10</span><small>铜币</small></strong>
+              </div>
+              <div class="balance balance-zhou">
+                <span>老周的钱袋</span>
+                <strong><span class="coin" aria-hidden="true"></span><span id="zhou-wallet">10</span><small>铜币</small></strong>
+              </div>
+            </div>
+            <div class="receipt" role="status" aria-atomic="true" id="receipt">
+              <p class="receipt-title" id="result-title">等待交易</p>
+              <p id="result-body">开包后，这里会记下双方的选择和收益。</p>
+            </div>
+          </div>
+          <details class="rules" open>
+            <summary>本次交易怎么算</summary>
+            <table>
+              <thead><tr><th scope="col">你 / 老周</th><th scope="col">发货</th><th scope="col">石头</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">发货</th><td data-pair="ship-ship">+2 / +2</td><td data-pair="ship-stone">−1 / +3</td></tr>
+                <tr><th scope="row">石头</th><td data-pair="stone-ship">+3 / −1</td><td data-pair="stone-stone">0 / 0</td></tr>
+              </tbody>
+            </table>
+            <p>先写你的收益，再写老周的收益。</p>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <footer class="frame footer">信任链 · 区块链课堂小游戏</footer>
+    <script type="module" src="/src/app/main.js"></script>
+  </body>
+</html>

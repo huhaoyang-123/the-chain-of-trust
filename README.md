@@ -2,22 +2,41 @@
 
 《信任链》是区块链课程的叙事互动游戏项目。玩家从集市中的交易者逐步成为规则制定者，体验交易、公开记录、身份成本、合约和共识之间的关系。体验结构受 Nicky Case 的 [The Evolution of Trust](https://ncase.me/trust/) 启发。
 
-**当前阶段：第一轮工程准备，尚无可玩的游戏。** 本轮建立源码目录、开发文档与上游核验工具；目录占位不代表功能已经实现。最新完成项、问题和接续任务见 [progress.md](progress.md)。
+**当前可玩：第 1 关的老周交易试局。** 选择发货或发石头，开包后查看双方收益和钱袋，再重置尝试另一个选择。T1–T3 覆盖前两关开发规格、交易与季度模拟核心、浏览器单回合原型。第 1 关完整剧情与市场界面由 T4 接续，第 2 关公示牌与封印演示由 T5 接续。见 [progress.md](progress.md)。
+
+## 运行交易试局
+
+使用 Node.js 22.12+（22 系列）或 24+。本轮实测 Node.js 26.2.0 和 Microsoft Edge。
+
+```sh
+npm ci
+npm run dev
+```
+
+打开终端显示的本地地址，通常是 `http://127.0.0.1:5173/`。依赖安装后，页面使用本地素材，可在断网时预览。用 `npm run build` 生成 `dist/`，再用 `npm run preview` 通过本地服务器查看构建结果。
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+系统已安装 Microsoft Edge 时，可在 PowerShell 设置 `$env:TRADE_BROWSER_CHANNEL = 'msedge'` 后运行 `npm run test:browser`，使用现有浏览器。详见 [验证说明](tests/README.md)。
 
 ## 从这里开始
 
 1. 阅读 [进度与下一步](progress.md)，确认当前分支和待解决问题。
 2. 阅读 [仓库与设计来源核查](docs/research/repository-audit.md)、[原作源码与复用分析](docs/research/evolution-of-trust.md)。
-3. 开发前对齐 [机制规格](docs/specs/mechanics.md)、[交互规格](docs/specs/interaction.md) 与 [技术架构](docs/architecture.md)。其中明确标为“待确认”的内容尚未定案。
+3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
 4. 按 [开发任务与验收](docs/development-plan.md) 推进；提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 本轮结论
+## 原作研究与实现取舍
 
 - 原作官方仓库为 [ncase/trust](https://github.com/ncase/trust)，本轮固定研究提交 `6ec45d73befdb922bd40654dd1c1c903a953562f`，默认分支为 `gh-pages`。
 - 收益结算和基础策略可优先提取、改造；原作的逐步互动、演化展示和参数对照方式值得沿用。
 - 原作是原生 JavaScript、HTML/CSS 与旧版 PixiJS 等库组成的静态应用。模拟与动画仍有耦合，不能整包改名后直接作为本项目引擎。
-- 本轮采用“按模块提取、模拟与界面分离”的工程方向；先准备纯前端目录，不预装框架、不连接真实区块链。渲染库与构建工具在下一轮最小原型中验证后确定，见 [决策记录](docs/decisions/0001-engineering-baseline.md)。
-- 上游主许可为 CC0，但第三方库、音效、字体分别核验。本轮没有把上游代码或素材复制进游戏目录，详见 [第三方来源记录](THIRD_PARTY_NOTICES.md)。本项目原创部分的许可证尚待维护者确定。
+- 模型用原生 JavaScript，界面用 DOM/CSS 和 Web Animations API，Vite 负责开发预览与构建。动作采用原作的俏皮节奏，河畔集市、老周、包裹和铜钱采用本项目的新设计。见 [实现决定](docs/decisions/0002-t1-t3-prototype.md)。
+- 上游主许可为 CC0，第三方资源各有条款。本项目素材及开发工具来源见 [第三方来源记录](THIRD_PARTY_NOTICES.md)。
 
 ## 文件结构
 
@@ -28,20 +47,25 @@ the-chain-of-trust/
 ├── .gitignore
 ├── README.md
 ├── progress.md
+├── index.html
+├── package.json / package-lock.json
+├── vite.config.js / playwright.config.js
 ├── CONTRIBUTING.md
 ├── THIRD_PARTY_NOTICES.md
 ├── docs/
 │   ├── README.md
 │   ├── architecture.md
 │   ├── development-plan.md
+│   ├── art-direction.md
 │   ├── research/
 │   │   ├── repository-audit.md
 │   │   ├── evolution-of-trust.md
 │   │   └── upstream-manifest.json
-│   ├── decisions/0001-engineering-baseline.md
+│   ├── decisions/                    # 工程基础与 T1–T3 决定
 │   ├── specs/
 │   │   ├── mechanics.md
-│   │   └── interaction.md
+│   │   ├── interaction.md
+│   │   └── level-*.md
 │   └── templates/level-spec.md
 ├── src/
 │   ├── README.md
@@ -51,18 +75,18 @@ the-chain-of-trust/
 │   ├── rules/                      # 账本、身份、合约、共识
 │   ├── ui/                         # 控件与可视化
 │   └── content/                    # 文案与关卡配置
-├── public/assets/README.md         # 素材登记规范，当前无导入素材
+├── public/assets/                  # 河畔集市、老周与素材登记
 ├── scripts/
 │   ├── README.md
 │   └── verify-upstream.mjs
-└── tests/README.md                 # 后续业务测试范围，尚无游戏测试
+└── tests/                         # 模型与浏览器测试
 ```
 
-`src/` 六个子目录用 `.gitkeep` 跟踪，职责和拟定接口见其 README。
+各模块职责见 [源码目录说明](src/README.md)。
 
-## 当前可以运行什么
+## 复核原作研究
 
-现在可以核验研究所用的上游代码，不存在游戏启动命令，也不需要 `npm install`。本轮核验环境为 Git + Node.js `v26.2.0`；脚本只使用 Node 内置模块。
+原作核验脚本使用 Git 和 Node 内置模块。
 
 在本项目目录执行（上游副本放在仓库外）：
 
@@ -73,8 +97,8 @@ node scripts/verify-upstream.mjs ../trust-reference
 git diff --check
 ```
 
-脚本校验固定提交中的文件哈希，并检查原作的收益、策略、重复对战和循环赛行为；它不会下载资源、修改上游、启动游戏或验证原作浏览器动画。详细边界见 [脚本说明](scripts/README.md)。后续加入游戏入口和工具链时，必须同步补充真实可执行的安装、启动、构建与测试命令。
+脚本校验固定提交中的文件哈希，并检查原作的收益、策略、重复对战和循环赛行为。详细范围见 [脚本说明](scripts/README.md)。
 
-## 下一轮的最小交付
+## 下一步
 
-先完成第 1、2 关机制决策与场景规格，再交付一个可以“选择交易 → 查看结算 → 重置复现”的纵向原型。优先解决公开声誉与私人记忆、配对方式、演化算法和资金口径，不能把设计稿预期曲线写成固定结果。任务依赖、产物与验收要求见 [开发计划](docs/development-plan.md)。
+T4 将单回合扩展为五位商人的交易流程，接入季度模拟和策略人数、发货比例、财富曲线。T5 使用相同初始条件呈现两种信息规则的结果，再加入公示牌和封印演示。见 [开发计划](docs/development-plan.md)。

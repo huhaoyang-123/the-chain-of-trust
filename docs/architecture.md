@@ -1,6 +1,8 @@
 # 技术架构与模块边界
 
-状态：第一轮工程方向与接口草案，尚未实现。决定依据见 [0001](decisions/0001-engineering-baseline.md)。先形成可独立运行的模拟，再让页面表现模拟结果。
+交易与季度模拟核心、四种策略、单回合页面已经实现。当前决定见 [0002](decisions/0002-t1-t3-prototype.md)，初始工程取舍见 [0001](decisions/0001-engineering-baseline.md)。
+
+目前的实际接口为 `createMarket(config)`、`settleTrade(market, firstId, secondId, playerMove)` 和 `advanceQuarter(market)`。每次交易产生包含双方动作、净收益和钱包余额的事件，完整事件保存在模型。界面在提交时收下结果，在揭晓时一起呈现。公示牌后续只显示其规格允许公开的字段。
 
 ## 数据流
 
@@ -35,7 +37,7 @@ app 关卡状态与用户命令 → simulation 统一结算和时间步
 
 ## 最小模型草案
 
-以下仅确定职责所需字段，类型和字段名可以在首个实现 PR 中调整；机制取值必须先解决 [问题 Q1—Q8](specs/mechanics.md)。
+下表是未来扩展所需字段的设计草案。当前已实现的字段请以上述接口与源码为准。
 
 | 数据 | 最小内容 | 说明 |
 | --- | --- | --- |

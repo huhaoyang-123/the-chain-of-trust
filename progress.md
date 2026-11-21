@@ -1,16 +1,26 @@
 # 信任链工程进度
 
-最后更新：2026-11-21（Asia/Shanghai）。当前阶段：**第一轮工程准备完成，已提交并创建 [PR #1](https://github.com/huhaoyang-123/the-chain-of-trust/pull/1)，未合并**。尚无可玩的游戏、构建产物或部署地址。
+最后更新：2026-11-21（Asia/Shanghai）。第一轮工程基础已通过 [PR #1](https://github.com/huhaoyang-123/the-chain-of-trust/pull/1) 合入 `main`（`9e7e154`）。**T1–T3 已完成，老周单回合试局可本地游玩。** 启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
-- 机制问题：[Q1—Q8](docs/specs/mechanics.md)
+- 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
 
-## 2026-11-21 第一轮工程准备
+## 2026-11-21 T1–T3 交易规格 模型与试局
+
+基线为 `main` 的 `9e7e154`。工作分支 `feat/trade-prototype-t1-t3`。
+
+- T1 完成 [第 1 关](docs/specs/level-01-market.md)与[第 2 关](docs/specs/level-02-noticeboard.md)的逐场景规格。记录配对、私人记忆与公开声誉、季度同步模仿、净收益与钱包、封印牌演示。12 人、每季两轮、六季度和 15 分钟授课计划用于首轮验证，待试玩校准。
+- T2 实现四格收益、四种策略、记录可见范围、种子配对、季末模仿及统计。自动模拟可直接从 Node 运行。
+- T3 做成一笔与老周的交易。能用鼠标或键盘选包裹、看结果和重置。动画采用浏览器原生能力，支持跳过和减少动画。使用新绘制的集市与角色图。后续画面见 [美术与动画](docs/art-direction.md)。
+- 验证。Node 26.2.0 下 `npm test` 通过 7 项。Microsoft Edge 下 `npm run test:browser` 构建成功并通过 3 项。覆盖两种交易结果、重复点击、重置中止旧动画、跳过、键盘、390 像素宽及减少动画。另检查 1280×720 视口，确认按钮在首屏可见、场景显示正确、交易过程只请求本地资源。84 个本地文档链接和差异空白检查通过。
+- 下一步是 T4。补齐五位商人的场景和美术，接入季度推进、财富、发货比例与策略人数。T5 再做公示牌、封印教学与课堂试玩。完整两关节奏和投影硬件待实际验收。
+
+## 2026-11-21 第一轮工程准备历史记录
 
 ### 起点与范围
 
