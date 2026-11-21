@@ -26,6 +26,7 @@ npm run test:browser
 ## 从这里开始
 
 1. 阅读 [进度与下一步](progress.md)，确认当前分支和待解决问题。
+   项目的世界观、角色、场景和已有文字以 [项目设计原稿](docs/design/game-design.md) 为准。画面、配文与分镜建议见 [呈现规范草案](docs/design/presentation-guidelines.md)。
 2. 阅读 [仓库与设计来源核查](docs/research/repository-audit.md)、[原作源码与复用分析](docs/research/evolution-of-trust.md)。
 3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
 4. 按 [开发任务与验收](docs/development-plan.md) 推进；提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。

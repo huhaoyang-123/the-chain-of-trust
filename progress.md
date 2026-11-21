@@ -1,14 +1,23 @@
 # 信任链工程进度
 
-最后更新：2026-11-21（Asia/Shanghai）。第一轮工程基础已通过 [PR #1](https://github.com/huhaoyang-123/the-chain-of-trust/pull/1) 合入 `main`（`9e7e154`）。**T1–T3 已完成，老周单回合试局可本地游玩。** 启动方法见 [README](README.md)。
+最后更新：2026-11-21（Asia/Shanghai）。T1–T3 已通过 [PR #2](https://github.com/huhaoyang-123/the-chain-of-trust/pull/2) 合入 `main`（`e187209`）。本轮交付项目原稿 Markdown 与呈现规范草案。老周单回合试局的启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
+- 内容与呈现：[项目设计原稿](docs/design/game-design.md)、[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-21 原稿归档与呈现规范
+
+基线 `e187209`，工作分支 `docs/design-source-and-presentation`。
+
+- 将用户指定的 Word 原稿全文转换为 Markdown，并加入仓库文档索引。正文 158 段、3 张表、45 条列表项和 5 处现实对照引文逐项比对。
+- 完成美术、文字和叙事规范草案。现有试局的老周开场、临时台词和木桌方案作为差异记录。后续关卡开发以原稿的角色、出场顺序、石台与场景文字为参照。
+- 本次交付只涉及 Markdown。规范中的画风、色彩和镜头为待评审的创作建议。后续先用原稿「戴斗笠的陌生人」的三帧分镜检验画面与叙述语气，再扩展其余交易场景。
 
 ## 2026-11-21 T1–T3 交易规格 模型与试局
 
