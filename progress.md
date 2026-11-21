@@ -12,7 +12,7 @@
 
 ## 2026-11-21 T1–T3 交易规格 模型与试局
 
-基线为 `main` 的 `9e7e154`。工作分支 `feat/trade-prototype-t1-t3`。
+基线为 `main` 的 `9e7e154`。工作分支 `feat/trade-prototype-t1-t3`，功能提交 `0059592`。交付见 [PR #2](https://github.com/huhaoyang-123/the-chain-of-trust/pull/2)。
 
 - T1 完成 [第 1 关](docs/specs/level-01-market.md)与[第 2 关](docs/specs/level-02-noticeboard.md)的逐场景规格。记录配对、私人记忆与公开声誉、季度同步模仿、净收益与钱包、封印牌演示。12 人、每季两轮、六季度和 15 分钟授课计划用于首轮验证，待试玩校准。
 - T2 实现四格收益、四种策略、记录可见范围、种子配对、季末模仿及统计。自动模拟可直接从 Node 运行。
