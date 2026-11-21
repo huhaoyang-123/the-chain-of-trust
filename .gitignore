@@ -1,0 +1,17 @@
+# Local dependencies and generated outputs
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Local research scratch files; keep source and final documentation tracked
+/.tmp/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local credentials
+.env
+.env.*
+!.env.example

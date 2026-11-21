@@ -1,0 +1,30 @@
+{
+  "reviewedAt": "2026-11-21",
+  "timezone": "Asia/Shanghai",
+  "repository": "https://github.com/ncase/trust",
+  "defaultBranchAtReview": "gh-pages",
+  "commit": "6ec45d73befdb922bd40654dd1c1c903a953562f",
+  "hashAlgorithm": "SHA-256",
+  "hashBasis": "git show <commit>:<path> raw blob bytes, not platform-converted working tree",
+  "files": {
+    "LICENSE": "5537d4d10b76b81b6e8dfd8b644480a4b1efa332fbb0cdb61126c5be781ef7b4",
+    "README.md": "bb0d22c407af4b3388e6da8cade85f6cc0166192e89ae1ed3c7a177ac0d0f82b",
+    "index.html": "0bd470fc33c192e3dc01d23dc76417477c5556859f171d426463baac1d2e3b15",
+    "js/main.js": "7c831e9b7260f381ccf155bb5ff5f271fc9558da2b868521aa616846bfaa8055",
+    "js/sims/PD.js": "c99b8192fd8acbea4bba72efdc28239b8c0c8daa1282a78097661650ff8d188f",
+    "js/sims/Tournament.js": "950674074762d7e5bc3bd46f6497d3c39ede4f0716e774f2bd34c9edcc9b3984",
+    "js/sims/Iterated.js": "04487ccc86464ffcf2dbec2e33015c19085b4a868bdceaef6b8ec72d5ef3f2c6",
+    "js/sims/SandboxUI.js": "a865925396f80be3d6d2870b291b944887bd82dc58fa081893ba8c1d82c8a7f8",
+    "js/core/Slideshow.js": "064ba74c3fb1d153181ae7c4eb4b943c506f9c66f66f7537067a6c8050643574",
+    "js/core/Loader.js": "111b96780140629538f9ca269ba432dfb050113b69ed99acfc2b84c4f79399a9",
+    "js/core/Words.js": "200831d2d8df27e5477c6fe8af28cd9f02b53884d0eff953254eb2ca8c01a978",
+    "js/lib/helpers.js": "c3dacdd78e70dc796f3d04ccb85f1695334db0e5daf7d6c13c422b4c2e70f260",
+    "js/lib/pixi.min.js": "f0c102d5fdb51b53eb870950d18e52df5f777aa30bbb3ce55d69d9e20a866f92",
+    "js/lib/howler.js": "ca9c0ea70e0e0b468ad3f778a7292edd52c5cc71b06208513286b2cfc3302fde",
+    "js/lib/tweenjs-0.6.2.min.js": "42bb47005e9796d8fbd43d717dd21f8d0c4dcebb50680c278b241fad33cb7130",
+    "js/lib/q.js": "8081389dccd232dd8876e9191c3d2428309ac0b272d25bd90207f6e2cfcefeb4",
+    "js/lib/minpubsub.src.js": "acc45810ffe4e8c6804451cc88886ec154c9219eb506d1b6f54ecdc685ab2eb0",
+    "js/lib/pegasus.js": "b341e46e73976ecee4038f1f8f926cecb5ca6c3d5f6c4cfa71b7a864fe43dfb8",
+    "css/balloon.css": "f2c18bfc1868e558ae378fef5c1b1a33f09f5ef17740a906e216c69a15bf7f77"
+  }
+}
