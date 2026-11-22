@@ -37,6 +37,25 @@
 | [blossom.webp](level-one/blossom.webp) | 一枝横放的早杏花，花瓣淡桃色，枝端以旧湿布包着。 | `14f8c8221ad070ece82da6e24a3c8b5f5df6c140fb9b768599e878b962a0b7b6` |
 | [salt.webp](level-one/salt.webp) | 解开的浅褐粗布袋，露出灰白粗盐颗粒。 | `63913a5e7bee8f24b88ad044b3faf842f2cf5ba4e95d69b71dd6819d68a1bd22` |
 
+## 第二章素材
+
+2026-11-22 使用内置图像生成制作。人物参考第一章斗笠人的低饱和、写实比例和旧纸墨色，河岸参考第一章石台插画；月下账簿和初夏队伍以雨后的公示牌为画面参照。角色及货物保留透明，背景和道具按比例缩放为 WebP。长老、玩家、布包、石头和麻线沿用第一章素材。
+
+| 文件 | 画面提示 | SHA-256 |
+| --- | --- | --- |
+| [market.webp](level-two/market.webp) | 湿石台、老柳树、木牌和写字桌，沿用第一章的河岸与淡墨纸纹。 | `2580ded9949af16bf0275af28646a057b7e4e40d7f8e33d35a878373e099463b` |
+| [night.webp](level-two/night.webp) | 月下的老柳树，灯照摊开的账簿和一杯茶。 | `d43543407e87d8d7602af7d8a981949bd31f9a0b457f330bc3b73e893eedf614` |
+| [summer.webp](level-two/summer.webp) | 初夏柔光，木牌和柳树仍在，来交易的人沿河岸排队。 | `031c0d6199c2871406c75151585506e8c71b9043b402803817ee03c85c54fea8` |
+| [zhou.webp](level-two/zhou.webp) | 系陶土色围裙的陶匠，手里托着青釉碗。 | `284a0560e35bf2bb3d0c792afbb7f246ad7b0e05bae6903d90e8dfb2a0d641f3` |
+| [afu.webp](level-two/afu.webp) | 穿灰蓝短衣、挑着货担的货郎。 | `4d8f7594806ddf318fcc0ed7df429508db1d0b634f5f65f7ffc23462d899a47a` |
+| [zhao.webp](level-two/zhao.webp) | 系烟熏围裙的铁匠，手里有盖着布的包裹。 | `e2c241930599b4bf9cd1261f58da6b32db8c45e731b7a1abe41ce0a89760d569` |
+| [herbalist.webp](level-two/herbalist.webp) | 穿灰绿短衣、背竹药篓的采药姑娘。 | `c2818a5c1c736f71497a001f1d3cf886ed9814bbe6693235295d785bdd8846db` |
+| [ferryman.webp](level-two/ferryman.webp) | 肩搭一卷湿漉漉的麻绳、穿蓝灰工装的渡口船夫。 | `b9a04d07d657c227f6533d936106c50604928e6c6b6258859044031d61fee84f` |
+| [clerk.webp](level-two/clerk.webp) | 瘦高的记账先生，执笔，浅色袖套带墨迹。 | `2436a6eed84b00290acf2d618bc711ead19903c9808f2d93f7f8ddb39d57f9e1` |
+| [bowl.webp](level-two/bowl.webp) | 一只手工烧成的淡青陶碗。 | `5e7f6ebcfb68ae7d3f32f80b0dad0df81de7aa567c1b4f8d1cdc4c837e8c5c49` |
+| [notions.webp](level-two/notions.webp) | 铺在粗布上的针线零碎。 | `4b8343ce05ed41fa84ddd2ea29495b091df52e5c50c1177b60677b0e4b2a27a2` |
+| [mint.webp](level-two/mint.webp) | 摊在纸上的一小撮干薄荷。 | `e61c555553c348c525bb32b0c17be48d4c599fb3d443aebf52bce5b89a5b5027` |
+
 ## T3 历史试局素材
 
 两张图片于 2026-11-21 使用内置图像生成制作，源 PNG 保留，游戏文件按比例缩小并编码为 WebP。人物透明通道保留。两张图由本项目首次用于 T3。
