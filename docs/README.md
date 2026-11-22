@@ -14,7 +14,7 @@
 | [前两关机制与交易原型决定](decisions/0002-t1-t3-prototype.md) | Q1–Q6 工作决定、模拟参数与技术选型 | T1–T3 实现依据 |
 | [机制规格](specs/mechanics.md) | 原稿规则和问题索引 | 关联当前决定 |
 | [交互规格](specs/interaction.md) | 四拍流程、状态与验收边界 | 待细化 |
-| [第 1 关](specs/level-01-market.md) 和 [第 2 关](specs/level-02-noticeboard.md) | 逐场景玩法与验收 | T1 试局阶段规格，人物顺序和场景文字待按原稿对齐 |
+| [第 1 关](specs/level-01-market.md) 和 [第 2 关](specs/level-02-noticeboard.md) | 逐场景玩法与验收 | 第 1 关 T4 已实现，第 2 关待 T5 |
 | [美术与动画](art-direction.md) | 当前试局的视觉与动画实现 | T3 历史记录 |
 | [关卡模板](templates/level-spec.md) | 逐关填写可开发的规格 | 模板 |
 | [开发计划](development-plan.md) | 任务依赖、交付物、验收 | 下一轮执行清单 |

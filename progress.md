@@ -1,6 +1,6 @@
 # 信任链工程进度
 
-最后更新：2026-11-21（Asia/Shanghai）。T1–T3 已通过 [PR #2](https://github.com/huhaoyang-123/the-chain-of-trust/pull/2) 合入 `main`（`e187209`）。本轮交付项目原稿 Markdown 与呈现规范草案。老周单回合试局的启动方法见 [README](README.md)。
+最后更新为 2026-11-22（Asia/Shanghai）。T1–T3 已通过 [PR #2](https://github.com/huhaoyang-123/the-chain-of-trust/pull/2) 合入 `main`。T4 完成第 1 关的可玩流程，启动与验证方法见 [README](README.md)。
 
 ## 当前入口
 
@@ -10,6 +10,14 @@
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-22 T4 第 1 关
+
+- 从「开始游戏」进入原稿序章，沿晨雾石台走完五笔交易，再从散集进入季度账页，以傍晚空白木牌收尾。
+- 用独立背景、人物、布包和货物组成画面。补全第二至第五位交易者的美术、少量对白、差异化动作及原稿空缺的交易分支。原稿与补写范围见 [关卡规格](docs/specs/level-01-market.md)。
+- 接入既有季度模拟，按用户指定的 12 人、每季两轮、共六季。实际发货率从第一季 75% 降到第六季 0%，最终 12 人都发石头。本季净收益自第五季为 0，财富存量停在 200 铜币。
+- 验证涵盖核心规则、完整五笔交易与六季、快进一致性、重复点击、重置、390 像素宽和减少动画模式。操作节奏与美术在课堂投影上的表现待试玩验收。
+- 分支 `feat/level-one-market` 基于 [PR #3](https://github.com/huhaoyang-123/the-chain-of-trust/pull/3) 的原稿分支。下一轮 T5 接公示牌、公开交易记录与封印教学，沿用本关的初始参数以便比较。
 
 ## 2026-11-21 原稿归档与呈现规范
 
