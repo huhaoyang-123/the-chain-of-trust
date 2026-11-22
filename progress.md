@@ -1,16 +1,25 @@
 # 信任链工程进度
 
-最后更新为 2026-11-22（Asia/Shanghai）。本轮以用户提供的新版 Markdown 替换旧稿，按新版完善第 1 关的剧情、分屏、底部导航和画面。启动方法见 [README](README.md)。
+最后更新为 2026-11-22（Asia/Shanghai）。前两关已接通，第二关包含六笔交易、公开记录、两种市场的对照和封印牌。启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
-- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关执行规格](docs/specs/level-01-market.md)
+- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关执行规格](docs/specs/level-01-market.md)、[第 2 关任务与验收](docs/specs/level-02-noticeboard.md)
 - 美术与补写：[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-22 T5 公示牌
+
+- 从 `main` 的 `e9c5695` 建立 `feat/level-two-noticeboard`。按新版场景 2-0 至 2-8 接续第一章的空白木牌，使用可回看的章节页点。第二章重玩保留第一章历程。
+- 六笔交易将双方动作写入可查的公示牌。阿福按最后一格出手，采药姑娘看历史上是否有红格。夜里可以改红格或离开，次日汇合。
+- 20 人以同一种子跑四季。第 4 季私下记录组财富 342、发货率 20%，公开记录组财富 420、发货率 87.5%。封印牌用 SHA-256 验证内容、前序连接及独立末印。
+- 新绘雨后的老柳树、月下账簿、初夏队伍、六位人物和三件货物。场景补写集中在原文与实际出手、余额或记录不符时。
+- `npm test` 通过 15 项，Edge 的 Playwright 通过 5 项。已核对两章衔接、逐季与快进一致、两条夜账路径、复原封印与章间回看。1280×720 和 390×844 实机布局、129 个文档链接及全部新增美术哈希通过检查。
+- 下一步是按新版整理 T6 第三章的开户、换名和押金验收例。课堂试玩与投影待现场验证。
 
 ## 2026-11-22 按新版设计完善第 1 关
 

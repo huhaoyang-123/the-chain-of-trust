@@ -1,4 +1,6 @@
 import '../ui/market.css';
+import '../ui/noticeboard.css';
+import { createChapterTwo } from './chapter-two.js';
 import {
   coda, dispersal, dispersalNote, elderClosing, elderOpening, prologue, reality,
   seasonNotes, SEASONS, selectEncounters, tradeRules, tradeStory, walletNote,
@@ -32,6 +34,8 @@ let records;
 let prediction;
 let transactions;
 let navButtons;
+let chapterTwo;
+let chapterTwoStart;
 let pendingReveal = null;
 let animations = [];
 
@@ -61,7 +65,7 @@ function makePages(encounters) {
     { ...storyPage('长老搁下算盘', [elderClosing], '现实对照 →', 'late-elder'), showElder: true, marketSummary: true },
     { kind: 'lesson', shortLabel: '现实对照' },
     storyPage('空白的木牌', coda.slice(0, 1), '走近看看 →', 'coda'),
-    { ...storyPage('木牌前', coda.slice(1), '再玩一次 ↻', 'board'), replay: true },
+    storyPage('木牌前', coda.slice(1), '走进第二章 →', 'board'),
   ];
 }
 
@@ -87,25 +91,32 @@ function makeNavigation() {
     button.type = 'button';
     button.addEventListener('click', () => {
       if (index > furthest) return;
-      $('chapter-navigation').open = false;
+      button.closest('details').open = false;
       goTo(index);
     });
     item.append(button);
     return button;
   });
-  $('page-links').replaceChildren(...navButtons.map(button => button.parentElement));
+  const items = navButtons.map(button => button.parentElement);
+  $('page-links').replaceChildren(...items.slice(0, chapterTwoStart));
+  $('chapter-two-links').replaceChildren(...items.slice(chapterTwoStart));
+  $('chapter-two-links').style.setProperty('--chapter-pages', pages.length - chapterTwoStart);
 }
 
 function renderNavigation() {
   visible('page-nav', furthest > 0);
   const page = pages[pageIndex];
-  text('page-position', page.caption ?? page.shortLabel);
+  const inTwo = page.chapter === 2;
+  visible('chapter-two-navigation', furthest >= chapterTwoStart);
+  text('page-position', inTwo ? '' : page.caption ?? page.shortLabel);
+  text('chapter-two-position', inTwo ? page.caption ?? page.shortLabel : '');
   navButtons.forEach((button, index) => {
     const reached = index <= furthest;
     const current = index === pageIndex;
     button.disabled = !reached;
     button.title = reached ? pages[index].shortLabel : '尚未到达';
-    button.setAttribute('aria-label', `第 ${index + 1} 页，${button.title}`);
+    const chapterIndex = index < chapterTwoStart ? index : index - chapterTwoStart;
+    button.setAttribute('aria-label', `第 ${chapterIndex + 1} 页，${button.title}`);
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
@@ -228,14 +239,21 @@ function renderMarket() {
 
 function renderPage(withMotion) {
   const page = pages[pageIndex];
-  visible('theatre', !['prediction', 'market', 'lesson'].includes(page.kind));
+  const inTwo = page.chapter === 2;
+  visible('theatre', !inTwo && !['prediction', 'market', 'lesson'].includes(page.kind));
   visible('market-prediction', page.kind === 'prediction');
   visible('observatory', page.kind === 'market');
   visible('lesson', page.kind === 'lesson');
+  visible('chapter-two', inTwo);
   visible('masthead', page.kind !== 'cover');
+  text('chapter-heading', inTwo ? '第二章：公示牌' : '第一章：陌生人的集市');
   renderNavigation();
   $('main').scrollTop = 0;
   window.scrollTo(0, 0);
+  if (inTwo) {
+    chapterTwo.render(page, pageIndex < furthest);
+    return;
+  }
   if (page.kind === 'prediction') {
     renderPredictionOptions(records[0].counts, prediction);
     visible('prediction-return', Boolean(prediction));
@@ -294,8 +312,7 @@ function goTo(index, withMotion = false) {
 }
 
 function advance(withMotion = true) {
-  if (pages[pageIndex].replay) reset();
-  else goTo(pageIndex + 1, withMotion);
+  goTo(pageIndex + 1, withMotion);
 }
 
 async function choose(move) {
@@ -330,16 +347,41 @@ function runTo(target = market.quarter + 1) {
   if (market.quarter === SEASONS) focus('prediction-feedback');
 }
 
+function randomForStory() {
+  return createRandom(crypto.getRandomValues(new Uint32Array(1))[0]);
+}
+
+function prepareChapterTwo() {
+  const instance = createChapterTwo({
+    root: $('chapter-two'), random: randomForStory(), advance: () => advance(),
+    restart: restartChapterTwo, focus,
+    isActive: () => chapterTwo === instance && pages[pageIndex]?.chapter === 2,
+  });
+  chapterTwo = instance;
+  pages = [...pages.slice(0, chapterTwoStart), ...instance.pages];
+}
+
+function restartChapterTwo() {
+  prepareChapterTwo();
+  furthest = chapterTwoStart;
+  $('chapter-two-navigation').open = false;
+  makeNavigation();
+  goTo(chapterTwoStart);
+}
+
 function reset() {
-  narrativeRandom = createRandom(crypto.getRandomValues(new Uint32Array(1))[0]);
+  narrativeRandom = randomForStory();
   const lineup = selectEncounters(narrativeRandom);
   pages = makePages(lineup);
+  chapterTwoStart = pages.length;
+  prepareChapterTwo();
   story = createMarket({ merchants: [{ id: PLAYER_ID }, ...lineup] });
   transactions = [];
   prediction = null;
   furthest = 0;
   resetMarket();
   $('chapter-navigation').open = false;
+  $('chapter-two-navigation').open = false;
   makeNavigation();
   const count = market.agents.length;
   text('prediction-intro', `开市时有 ${count} 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。`);
@@ -349,7 +391,15 @@ function reset() {
 
 $('start').addEventListener('click', () => advance());
 $('next').addEventListener('click', () => advance());
-$('reset').addEventListener('click', reset);
+$('reset').addEventListener('click', () => {
+  if (pages[pageIndex].chapter === 2) restartChapterTwo();
+  else reset();
+});
+for (const id of ['chapter-navigation', 'chapter-two-navigation']) {
+  $(id).querySelector('summary').addEventListener('click', () => {
+    if (!$(id).open) $(id === 'chapter-navigation' ? 'chapter-two-navigation' : 'chapter-navigation').open = false;
+  });
+}
 $('ship').addEventListener('click', () => choose(SHIP));
 $('stone').addEventListener('click', () => choose(STONE));
 $('skip').addEventListener('click', () => { if (pendingReveal) advance(false); });

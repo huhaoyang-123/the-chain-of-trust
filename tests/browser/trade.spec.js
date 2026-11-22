@@ -5,7 +5,7 @@ const nav = page => page.getByRole('navigation', { name: '本章页面' });
 const active = page => nav(page).locator('[aria-current="page"]');
 const btn = (page, name) => page.getByRole('button', { name });
 const next = (page, name) => btn(page, name).click();
-const chapter = page => nav(page).locator('summary');
+const chapter = page => page.locator('#chapter-navigation summary');
 
 async function jump(page, name) {
   if (!await active(page).isVisible()) await chapter(page).click();
@@ -125,7 +125,8 @@ test('plays the revised scenes, unlocks navigation and does not settle a trade a
   await expect(btn(page, '重置推演')).toBeDisabled();
   await expect(page.locator('#wealth-value')).toHaveText('314');
   await jump(page, '第 28 页，木牌前');
-  await next(page, '再玩一次');
+  await expect(page.locator('#chapter-two-navigation')).toBeHidden();
+  await next(page, '重开本关');
   await expect(nav(page)).toBeHidden();
   await expect(btn(page, '开始游戏')).toBeFocused();
   expect(errors).toEqual([]);
@@ -170,4 +171,125 @@ test('plays the alternate strangers and wrong guess at mobile width with reduced
   expect(contentBounds.y + contentBounds.height).toBeLessThanOrEqual(navBounds.y);
   expect(await page.locator('#page-links').evaluate(list => list.scrollWidth)).toBeLessThanOrEqual(
     await page.locator('#page-links').evaluate(list => list.clientWidth));
+});
+
+async function enterChapterTwo(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await start(page);
+  await fiveTrades(page, ['斗笠人', '挎竹篮的女人', '磨刀匠', '提鱼篓的老汉', '挑水的汉子'],
+    Array(5).fill('发货'));
+  await page.getByRole('radio', { name: '骗子' }).check();
+  for (const name of ['确认预测，开始推演', '运行至第六季', '听长老说完', '现实对照', '回到集市', '走近看看']) {
+    await next(page, name);
+  }
+  await expect(page.locator('#chapter-two-navigation')).toBeHidden();
+  await next(page, '走进第二章');
+  await expect(scene(page)).toHaveText('第二章：公示牌');
+  await expect(page.locator('#chapter-two-navigation')).toBeVisible();
+  await expect(page.locator('#chapter-two')).toContainText('一夜春雨');
+  for (const name of ['听长老说', '看看牌面', '看看谁在记账', '走到石台']) await next(page, name);
+}
+
+const chapterTwo = page => page.locator('#chapter-two');
+const playerMarks = page => chapterTwo(page).getByRole('img', { name: /还没有记录|发货|发石头/ }).first();
+
+async function playNoticeTrades(page, moves) {
+  for (const [index, move] of moves.entries()) {
+    await chapterTwo(page).locator('.notice-character').evaluate(image => image.decode());
+    await next(page, new RegExp(`^${move}$`));
+    await expect(chapterTwo(page).getByRole('status')).toContainText('双方各添了一格');
+    await chapterTwo(page).locator('.notice-parcel').evaluateAll(images => Promise.all(images.map(image => image.decode())));
+    await next(page, index < 5 ? '下一位' : '听长老推演');
+  }
+  await next(page, '推演两个集市');
+}
+
+async function finishComparison(page, expected) {
+  await next(page, '快进到第四季');
+  await expect(chapterTwo(page).getByRole('region', { name: '私下记录' })).toContainText('342');
+  await expect(chapterTwo(page).getByRole('region', { name: '公开记录' })).toContainText('420');
+  await expect(chapterTwo(page).getByRole('region', { name: '公开记录' })).toContainText('骗子 0 人');
+  if (expected) expect(await chapterTwo(page).locator('.market-comparison').innerText()).toBe(expected);
+  for (const name of ['合上季账', '等夜色降下', '走到账簿前']) await next(page, name);
+}
+
+test('plays the noticeboard, red-ink choice and three actual seal checks', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await enterChapterTwo(page);
+  const chapterNav = page.locator('#chapter-two-navigation');
+  await chapterNav.locator('summary').click();
+  await expect(chapterNav.getByRole('button', { name: '第 6 页，尚未到达' })).toBeDisabled();
+  await chapterNav.locator('summary').click();
+  await expect(playerMarks(page)).toHaveAccessibleName('还没有记录');
+  await next(page, /^发石头$/);
+  await expect(playerMarks(page)).toHaveAccessibleName('发石头');
+  await expect(chapterTwo(page).locator('.notice-wallet')).toHaveText('13 铜币');
+  await next(page, '下一位');
+  await expect(scene(page)).toContainText('货郎阿福');
+  await expect(chapterTwo(page)).toContainText('他盯着你名字后面的红格');
+  await next(page, /^发货$/);
+  await expect(chapterTwo(page).getByRole('status')).toContainText('包裹里是石头');
+  await expect(chapterTwo(page).locator('.notice-wallet')).toHaveText('12 铜币');
+  await next(page, '下一位');
+
+  for (let round = 3; round <= 6; round += 1) {
+    await next(page, /^发石头$/);
+    await next(page, round < 6 ? '下一位' : '听长老推演');
+  }
+  await next(page, '推演两个集市');
+  await next(page, '下一季度');
+  await expect(chapterTwo(page)).toContainText('骗子靠欺负老好人赚了几笔');
+  for (let quarter = 2; quarter <= 4; quarter += 1) await next(page, '下一季度');
+  const manually = await chapterTwo(page).locator('.market-comparison').innerText();
+  await next(page, '重置对照');
+  await finishComparison(page, manually);
+  await next(page, '刮掉红格，改成绿色');
+  await expect(playerMarks(page)).toHaveAccessibleName('发货、发货、发货、发货、发货、发货');
+  await next(page, '等到天亮');
+  await expect(chapterTwo(page)).toContainText('没人知道是谁动的手');
+  for (const name of ['听听长老怎么说', '看看长老的新办法', '看看印纹怎样相接', '翻看封印牌']) await next(page, name);
+  const rows = chapterTwo(page).locator('.seal-entries li');
+  await expect(rows).toHaveCount(5);
+  await expect(chapterTwo(page).getByRole('status')).toContainText('独立末印 · 相合');
+  await next(page, '试着改一条');
+  await expect(chapterTwo(page).locator('[data-valid="no"]')).toHaveCount(4);
+  await expect(rows.nth(1)).toContainText('内容与印不符');
+  await next(page, '重算本条');
+  await expect(rows.nth(2)).toContainText('前一枚印对不上');
+  await next(page, '重算后续封印');
+  await expect(chapterTwo(page).getByRole('status')).toContainText('本地链 · 印纹相合');
+  await expect(chapterTwo(page).getByRole('status')).toContainText('独立末印 · 对不上');
+  await next(page, '复原封印牌');
+  await expect(chapterTwo(page).getByRole('status')).toContainText('独立末印 · 相合');
+  await next(page, '试着改一条');
+  for (const name of ['收起刻刀', '现实对照', '回到夏初的集市']) await next(page, name);
+  await expect(chapterTwo(page)).toContainText('牌子前新来的面孔');
+  await page.locator('#chapter-navigation summary').click();
+  await page.locator('#chapter-navigation').getByRole('button', { name: '第 28 页，木牌前' }).click();
+  await expect(scene(page)).toHaveText('木牌前');
+  await next(page, '走进第二章');
+  await expect(scene(page)).toHaveText('第二章：公示牌');
+  await expect(errors).toEqual([]);
+});
+
+test('preserves a clean public record and reaches summer on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterChapterTwo(page);
+  await playNoticeTrades(page, Array(6).fill('发货'));
+  await finishComparison(page);
+  await expect(btn(page, '刮掉红格，改成绿色')).toBeDisabled();
+  await next(page, '不动它，悄悄离开');
+  await expect(chapterTwo(page)).toContainText('你把簿子轻轻合上');
+  for (const name of ['等到天亮', '听听长老怎么说', '看看长老的新办法', '看看印纹怎样相接', '翻看封印牌', '试着改一条',
+    '收起刻刀', '现实对照', '回到夏初的集市']) await next(page, name);
+  await page.locator('#chapter-two-navigation summary').click();
+  const content = await page.locator('#main').boundingBox();
+  const bar = await nav(page).boundingBox();
+  expect(content.y + content.height).toBeLessThanOrEqual(bar.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await next(page, '重玩第二章');
+  await expect(scene(page)).toHaveText('第二章：公示牌');
+  await page.locator('#chapter-two-navigation summary').click();
+  await expect(page.locator('#chapter-two-navigation').getByRole('button', { name: '第 2 页，尚未到达' })).toBeDisabled();
 });
