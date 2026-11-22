@@ -2,7 +2,7 @@
 
 《信任链》是区块链课程的叙事互动游戏项目。玩家从集市中的交易者逐步成为规则制定者，体验交易、公开记录、身份成本、合约和共识之间的关系。体验结构受 Nicky Case 的 [The Evolution of Trust](https://ncase.me/trust/) 启发。
 
-**当前可玩的是第一章《陌生人的集市》。** 从双语封面进入序章，了解交易规则，与五位陌生人交易。认识四种商人策略后，先猜第六季哪种策略人数最多，再逐季观察 12 名商人每季度两轮、共六季度的模拟。最后读现实对照，回到傍晚立起空白木牌的集市。第 2 关公示牌与封印演示由 T5 接续。见 [progress.md](progress.md)。
+**当前可玩的是第一章《陌生人的集市》。** 从早春晨雾进入集市，读过石沿上的规则，完成五笔交易。随后进入长老的账页，竞猜并观察 20 名商人每季两轮、共六季的演化。点开底栏章名可以用页点回看已经到达的页面，读到傍晚的空白木牌完成本章。见 [progress.md](progress.md)。
 
 ## 运行第 1 关
 
@@ -26,7 +26,7 @@ npm run test:browser
 ## 从这里开始
 
 1. 阅读 [进度与下一步](progress.md)，确认当前分支和待解决问题。
-   项目的世界观、角色、场景和已有文字以 [项目设计原稿](docs/design/game-design.md) 为准。画面、配文与分镜建议见 [呈现规范草案](docs/design/presentation-guidelines.md)。
+   [新版项目设计文档](docs/design/game-design.md) 是开发和验收的核心依据。采用新版的角色、场景正文与玩法规则，上一版设计稿已作废。画面、配文和分镜建议见 [呈现规范草案](docs/design/presentation-guidelines.md)。
 2. 阅读 [仓库与设计来源核查](docs/research/repository-audit.md)、[原作源码与复用分析](docs/research/evolution-of-trust.md)。
 3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
 4. 按 [开发任务与验收](docs/development-plan.md) 推进；提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。

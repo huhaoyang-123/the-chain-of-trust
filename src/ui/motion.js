@@ -4,6 +4,9 @@ const entrance = {
   cart: { enter: 'translateX(44px)', pose: 'translateX(-6px) rotate(-3deg)' },
   fisher: { enter: 'translateX(14px)', pose: 'rotate(1.5deg)' },
   healer: { enter: 'translateX(28px)', pose: 'translateY(-3px) rotate(1deg)' },
+  flower: { enter: 'translateX(20px)', pose: 'translateX(-2px) rotate(-1deg)' },
+  grinder: { enter: 'translateX(32px)', pose: 'translateY(-3px) rotate(1.5deg)' },
+  water: { enter: 'translateX(34px)', pose: 'translateY(2px) rotate(-1deg)' },
 };
 
 export function merchantArrival(merchant, id) {
