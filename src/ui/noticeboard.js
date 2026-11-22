@@ -31,7 +31,11 @@ export function marketScene({ scene, character, event } = {}) {
   const stage = element('div', '', 'notice-stage');
   stage.dataset.scene = scene;
   stage.append(image(['night', 'summer'].includes(scene) ? scene : 'market', 'notice-scenery'));
-  if (character) stage.append(image(character, 'notice-character', character === 'elder' ? 'one' : 'two'));
+  if (character) {
+    const portrait = image(character, 'notice-character', character === 'elder' ? 'one' : 'two');
+    portrait.dataset.character = character;
+    stage.append(portrait);
+  }
   if (event || (character && scene === 'trade')) {
     stage.append(image('player', 'notice-player', 'one'));
     const [player, other] = event?.traders ?? [];
