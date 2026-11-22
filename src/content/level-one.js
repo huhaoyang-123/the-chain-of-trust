@@ -56,10 +56,14 @@ export const encounters = [
 export const storyMarket = { merchants: [{ id: PLAYER_ID }, ...encounters] };
 
 export const strategyNames = {
-  [STRATEGIES.SHIP]: { label: '始终发货', mark: '发' },
-  [STRATEGIES.STONE]: { label: '始终发石头', mark: '石' },
-  [STRATEGIES.RECIPROCATE]: { label: '以牙还牙', mark: '还' },
-  [STRATEGIES.GRUDGE]: { label: '记仇者', mark: '记' },
+  [STRATEGIES.SHIP]: { label: '始终发货', mark: '发', description: '每次都交出真货，不管以前收到过什么。' },
+  [STRATEGIES.STONE]: { label: '始终发石头', mark: '石', description: '每次都交出石头，不管对方以前怎么选。' },
+  [STRATEGIES.RECIPROCATE]: {
+    label: '以牙还牙', mark: '还', description: '初次见面先发货。再遇到同一个人，就照着对方上次的做法发货或发石头。对方改了，下次也跟着改。',
+  },
+  [STRATEGIES.GRUDGE]: {
+    label: '记仇者', mark: '记', description: '初次见面也先发货。一旦从某人手里收到过石头，往后遇见这个人就一直发石头。',
+  },
 };
 
 export function tradeStory(encounter, move) {

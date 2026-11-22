@@ -73,6 +73,60 @@ export function initialMetrics(market) {
   };
 }
 
+export function renderPredictionOptions(counts) {
+  const options = ids.map(id => {
+    const { label, mark, description } = strategyNames[id];
+    const option = document.createElement('label');
+    const input = document.createElement('input');
+    const chip = document.createElement('span');
+    const name = document.createElement('strong');
+    const count = document.createElement('span');
+    const rule = document.createElement('span');
+    option.dataset.strategy = id;
+    input.type = 'radio';
+    input.name = 'strategy';
+    input.value = id;
+    input.required = true;
+    input.setAttribute('aria-labelledby', `prediction-name-${id}`);
+    input.setAttribute('aria-describedby', `prediction-count-${id} prediction-rule-${id}`);
+    chip.className = 'strategy-mark';
+    chip.textContent = mark;
+    chip.setAttribute('aria-hidden', 'true');
+    name.id = `prediction-name-${id}`;
+    name.textContent = label;
+    count.id = `prediction-count-${id}`;
+    count.className = 'prediction-count';
+    count.textContent = `开市 ${counts[id]} 人`;
+    rule.id = `prediction-rule-${id}`;
+    rule.className = 'prediction-rule';
+    rule.textContent = description;
+    option.append(input, chip, name, count, rule);
+    return option;
+  });
+  byId('prediction-options').replaceChildren(...options);
+}
+
+export function predictionFeedback(latest, guess) {
+  const name = strategyNames[guess].label;
+  if (latest.quarter < SEASONS) {
+    return { heading: '你的预测', copy: `你选了「${name}」。到第六季末，再看哪种策略人数最多。` };
+  }
+
+  const highest = Math.max(...Object.values(latest.counts));
+  const winners = ids.filter(id => latest.counts[id] === highest);
+  const winningNames = winners.map(id => `「${strategyNames[id].label}」`).join('、');
+  const ranking = winners.length === 1
+    ? `${winningNames}以 ${highest} 人排在第一。`
+    : `${winningNames}各有 ${highest} 人，并列第一。`;
+  const correct = winners.includes(guess);
+  return {
+    heading: correct ? '猜中了' : '这次没猜中',
+    copy: correct
+      ? `你选了「${name}」。第六季末，${ranking}`
+      : `你选的「${name}」在第六季末有 ${latest.counts[guess]} 人。${ranking}`,
+  };
+}
+
 export function renderObservatory(records) {
   const latest = records.at(-1);
   byId('quarter-value').textContent = `${latest.quarter} / ${SEASONS}`;

@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#232d2b">
     <meta name="description" content="晨雾未散的集市里，五笔交易，一场关于信任的推演。">
-    <title>信任链 · 陌生人的集市</title>
+    <title>信任链 · The Chain of Trust</title>
   </head>
   <body>
     <div class="shell">
-      <header class="masthead">
+      <header class="masthead" id="masthead" hidden>
         <span class="brand">信任链</span>
-        <span class="chapter">第一关 · 陌生人的集市</span>
-        <button class="text-button" id="reset" type="button" hidden>重开本关</button>
+        <span class="chapter">第一章：陌生人的集市</span>
+        <button class="text-button" id="reset" type="button">重开本关</button>
       </header>
 
       <main id="main">
@@ -35,7 +35,8 @@
             </div>
             <div class="stage-shade" aria-hidden="true"></div>
             <div class="cover-title" id="cover-title">
-              <h1>陌生人的集市</h1>
+              <h1>信任链</h1>
+              <p lang="en">The Chain of Trust</p>
               <button class="choice" id="start" type="button">开始游戏 <span aria-hidden="true">→</span></button>
             </div>
           </div>
@@ -49,6 +50,7 @@
             </div>
             <div id="narration">
               <p id="story"></p>
+              <p class="trade-rules" id="trade-rules" hidden>每笔交易，双方各把一个包裹放上石台。包裹里要么是货物（发货），要么是石头（不发货）。双方同时交出包裹，再同时打开。揭开前，谁也看不到对方的选择。</p>
               <p class="speech" id="speech" hidden></p>
             </div>
             <p class="trade-result" id="trade-result" role="status" aria-atomic="true" hidden></p>
@@ -64,6 +66,24 @@
           </section>
         </div>
 
+        <section class="paper" id="market-prediction" aria-labelledby="prediction-title" hidden>
+          <header class="market-heading">
+            <div>
+              <p class="section-label">陌生人的集市</p>
+              <h2 id="prediction-title" tabindex="-1">认识集市上的商人</h2>
+            </div>
+          </header>
+          <p class="market-note">开市时有 12 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。</p>
+          <form id="prediction-form">
+            <fieldset aria-describedby="prediction-criterion">
+              <legend>你猜哪种策略会赢？</legend>
+              <p id="prediction-criterion">到第六季结束时，采用人数最多的策略算赢。</p>
+              <div class="prediction-options" id="prediction-options"></div>
+            </fieldset>
+            <button class="choice" type="submit">确认预测，开始推演 <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+
         <section class="observatory paper" id="observatory" aria-labelledby="market-title" hidden>
           <header class="market-heading">
             <div>
@@ -78,6 +98,10 @@
             </div>
           </header>
           <p class="market-note">每轮随机配对，每季结束后，商人有机会效仿当季赚得比自己多的人。图表记录这 12 人的模拟结果。你的五笔交易另记。</p>
+          <div class="prediction-note" id="prediction-feedback" tabindex="-1" role="group" aria-labelledby="prediction-heading" aria-describedby="prediction-result">
+            <h3 id="prediction-heading"></h3>
+            <p id="prediction-result"></p>
+          </div>
           <div class="kpis" id="kpis" role="status" aria-atomic="true">
             <div><span>目前进度</span><strong id="quarter-value">0 / 6</strong></div>
             <div><span>本季发货率</span><strong id="rate-value">—</strong></div>
@@ -109,7 +133,7 @@
         </section>
 
         <section class="lesson paper" id="lesson" aria-labelledby="lesson-title" hidden>
-          <p class="section-label">第一关 · 现实对照</p>
+          <p class="section-label">第一章 · 现实对照</p>
           <h2 id="lesson-title" tabindex="-1">为什么交易需要信任？</h2>
           <p id="lesson-result"></p>
           <p>从单笔交易看，无论对方怎么选，给石头都能让自己多赚 1 枚铜币；但双方都发货时，两人合计赚 4 枚，双方都给石头时合计为 0。</p>

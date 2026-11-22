@@ -7,10 +7,17 @@ const scene = page => page.getByRole('heading', { level: 2 }).filter({ visible: 
 
 async function start(page) {
   await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('信任链');
+  await expect(page.getByText('The Chain of Trust', { exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('信任链 · The Chain of Trust');
+  await expect(page.getByText('第一章：陌生人的集市', { exact: true })).toBeHidden();
   await page.getByRole('button', { name: '开始游戏' }).click();
-  await expect(scene(page)).toHaveText('序章');
+  await expect(scene(page)).toHaveText('第一章：陌生人的集市');
   await expect(page.locator('#story')).toContainText('晨雾还没散，你背着一只木箱走进了镇口的集市。');
+  await expect(page.locator('#trade-rules')).toBeVisible();
+  await expect(page.locator('#trade-rules')).toContainText('同时交出包裹，再同时打开。揭开前，谁也看不到对方的选择。');
   await page.getByRole('button', { name: '走到石台' }).click();
+  await expect(page.locator('#trade-rules')).toBeHidden();
 }
 
 async function fiveTrades(page, play = ['发货', '发石头', '发货', '发货', '发货']) {
@@ -28,6 +35,14 @@ async function fiveTrades(page, play = ['发货', '发石头', '发货', '发货
   await page.getByRole('button', { name: '看集市演化' }).click();
 }
 
+async function predict(page, name) {
+  await page.getByRole('radio', { name, exact: true }).check();
+  await page.getByRole('button', { name: '确认预测，开始推演' }).click();
+  await expect(scene(page)).toHaveText('看演化');
+  await expect(page.locator('#prediction-heading')).toHaveText('你的预测');
+  await expect(page.locator('#prediction-result')).toContainText(name);
+}
+
 test('plays the original opening, all five encounters, six seasons and the noticeboard ending', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors = [];
@@ -36,12 +51,27 @@ test('plays the original opening, all five encounters, six seasons and the notic
   await expect(page.locator('#speech')).toBeHidden();
   await fiveTrades(page);
   await expect(page.locator('#player-wallet')).toHaveText('15');
+  await expect(scene(page)).toHaveText('认识集市上的商人');
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  await expect(page.locator('.prediction-count')).toHaveText(Array(4).fill('开市 3 人'));
+  await expect(page.getByRole('radio', { name: '以牙还牙' }))
+    .toHaveAccessibleDescription(/对方上次的做法/);
+  await expect(page.getByRole('radio', { name: '记仇者' }))
+    .toHaveAccessibleDescription(/往后遇见这个人就一直发石头/);
+  await page.getByRole('button', { name: '确认预测，开始推演' }).click();
+  await expect(scene(page)).toHaveText('认识集市上的商人');
+  await expect(page.getByRole('button', { name: '下一季度' })).toBeHidden();
+  await predict(page, '始终发石头');
   await expect(page.locator('#wealth-value')).toHaveText('120');
   await expect(page.locator('.strategy-strip').first().locator('span')).toHaveCount(12);
   await page.getByRole('button', { name: '下一季度' }).click();
   await expect(page.locator('#rate-value')).toHaveText('75%');
   await expect(page.locator('#wealth-value')).toHaveText('156');
+  await expect(page.locator('#prediction-heading')).toHaveText('你的预测');
   await page.getByRole('button', { name: '运行至第六季' }).click();
+  await expect(page.locator('#prediction-feedback')).toBeFocused();
+  await expect(page.locator('#prediction-heading')).toHaveText('猜中了');
+  await expect(page.locator('#prediction-result')).toContainText('「始终发石头」以 12 人排在第一');
   await expect(page.locator('#quarter-value')).toHaveText('6 / 6');
   await expect(page.locator('#rate-value')).toHaveText('0%');
   await expect(page.locator('#income-value')).toHaveText('0');
@@ -52,6 +82,8 @@ test('plays the original opening, all five encounters, six seasons and the notic
   expect(history).toContain('第 6 季');
   await page.getByRole('button', { name: '重置推演' }).click();
   await expect(page.locator('#wealth-value')).toHaveText('120');
+  await expect(page.locator('#prediction-heading')).toHaveText('你的预测');
+  await expect(page.locator('#prediction-result')).toContainText('始终发石头');
   for (let i = 0; i < 6; i++) await page.getByRole('button', { name: '下一季度' }).click();
   expect(await page.locator('#season-rows').innerText()).toBe(history);
   await page.getByRole('button', { name: '现实对照' }).click();
@@ -99,7 +131,16 @@ test('runs five stone choices and the market charts on a narrow viewport with re
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await fiveTrades(page, Array(5).fill('发石头'));
   await expect(page.locator('#player-wallet')).toHaveText('19');
+  await predict(page, '记仇者');
   await page.getByRole('button', { name: '运行至第六季' }).click();
   await expect(page.locator('#wealth-value')).toHaveText('200');
+  await expect(page.locator('#prediction-heading')).toHaveText('这次没猜中');
+  await expect(page.locator('#prediction-result')).toContainText('你选的「记仇者」在第六季末有 0 人');
+  await expect(page.locator('#prediction-result')).toContainText('「始终发石头」以 12 人排在第一');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.getByRole('button', { name: '重开本关' }).click();
+  await page.getByRole('button', { name: '开始游戏' }).click();
+  await page.getByRole('button', { name: '走到石台' }).click();
+  await fiveTrades(page, Array(5).fill('发石头'));
+  await expect(page.getByRole('radio', { name: '记仇者' })).not.toBeChecked();
 });

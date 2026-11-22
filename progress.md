@@ -1,6 +1,6 @@
 # 信任链工程进度
 
-最后更新为 2026-11-22（Asia/Shanghai）。T1–T3 已通过 [PR #2](https://github.com/huhaoyang-123/the-chain-of-trust/pull/2) 合入 `main`。T4 完成第 1 关的可玩流程，启动与验证方法见 [README](README.md)。
+最后更新为 2026-11-22（Asia/Shanghai）。T4 的完整第 1 关已随 [PR #3](https://github.com/huhaoyang-123/the-chain-of-trust/pull/3) 合入 `main`。本轮补齐双语封面、开局教学和策略竞猜，启动与验证方法见 [README](README.md)。
 
 ## 当前入口
 
@@ -10,6 +10,13 @@
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-22 第 1 关开场与策略竞猜
+
+- 基于 `main` 的 `f29f7e8`，工作分支 `feat/level-one-onboarding`。封面与浏览器标题采用「信任链」和「The Chain of Trust」。开始后出现第一章标题、原稿序章与同交同揭的规则说明。
+- 账页前介绍四种商人的做法、名称和各自的开市人数。玩家预测第六季采用人数最多的策略，再自由逐季推进或快进。反馈读取实跑结果，并列第一算猜中，重置推演可复盘原来的选择。
+- `npm test` 通过 8 项，Microsoft Edge 的 `npm run test:browser` 通过 3 项。核对 1280×720 和 390×844 画面及猜中和猜错两条路径。课堂投影及实际学习效果待试玩。
+- 下一步是 T5，接入公示牌、公开交易记录和封印教学。
 
 ## 2026-11-22 T4 第 1 关
 
