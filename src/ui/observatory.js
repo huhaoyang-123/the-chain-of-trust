@@ -73,7 +73,7 @@ export function initialMetrics(market) {
   };
 }
 
-export function renderPredictionOptions(counts) {
+export function renderPredictionOptions(counts, selected) {
   const options = ids.map(id => {
     const { label, mark, description } = strategyNames[id];
     const option = document.createElement('label');
@@ -87,6 +87,8 @@ export function renderPredictionOptions(counts) {
     input.name = 'strategy';
     input.value = id;
     input.required = true;
+    input.checked = id === selected;
+    input.disabled = Boolean(selected);
     input.setAttribute('aria-labelledby', `prediction-name-${id}`);
     input.setAttribute('aria-describedby', `prediction-count-${id} prediction-rule-${id}`);
     chip.className = 'strategy-mark';
@@ -163,7 +165,7 @@ export function renderObservatory(records) {
   byId('lesson-next').hidden = !complete;
   byId('market-end-note').textContent = complete
     ? `第 1 季发货率 ${rateText(records[1].shipmentRate)}，第 6 季为 ${rateText(latest.shipmentRate)}。`
-    : '观察完六季后，继续读这一关的现实对照。';
+    : '六季过后，再听长老说完。';
 }
 
 export function marketReflection(records) {

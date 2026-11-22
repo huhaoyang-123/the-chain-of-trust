@@ -14,7 +14,7 @@ test('predicts the strategy with the most merchants, including tied leaders', ()
   const final = { quarter: SEASONS, counts };
   const correct = predictionFeedback(final, STRATEGIES.RECIPROCATE);
   assert.equal(correct.heading, '猜中了');
-  assert.match(correct.copy, /「始终发石头」、「以牙还牙」各有 5 人，并列第一/);
+  assert.match(correct.copy, /「骗子」、「以牙还牙」各有 5 人，并列第一/);
 
   const incorrect = predictionFeedback(final, STRATEGIES.GRUDGE);
   assert.equal(incorrect.heading, '这次没猜中');
@@ -22,5 +22,5 @@ test('predicts the strategy with the most merchants, including tied leaders', ()
 
   const waiting = predictionFeedback({ quarter: SEASONS - 1, counts }, STRATEGIES.SHIP);
   assert.equal(waiting.heading, '你的预测');
-  assert.doesNotMatch(waiting.copy, /始终发石头|以牙还牙|并列/);
+  assert.doesNotMatch(waiting.copy, /骗子|以牙还牙|并列/);
 });

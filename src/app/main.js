@@ -1,34 +1,69 @@
 import '../ui/market.css';
-import { CODA, PROLOGUE, SEASONS, encounters, storyMarket, tradeStory } from '../content/level-one.js';
-import { PLAYER_ID, classroomMarket } from '../content/prototype.js';
+import {
+  coda, dispersal, dispersalNote, elderClosing, elderOpening, prologue, reality,
+  seasonNotes, SEASONS, selectEncounters, tradeRules, tradeStory, walletNote,
+} from '../content/level-one.js';
+import { PLAYER_ID, levelOneMarket } from '../content/prototype.js';
 import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.js';
+import { createRandom } from '../simulation/random.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
 import { initialMetrics, marketReflection, predictionFeedback, renderObservatory, renderPredictionOptions } from '../ui/observatory.js';
 
 const $ = id => document.getElementById(id);
-const root = import.meta.env.BASE_URL;
-const asset = name => `${root}assets/level-one/${name}.webp`;
-const scenicImage = $('scene-bg');
+const asset = name => `${import.meta.env.BASE_URL}assets/level-one/${name}.webp`;
 const stage = $('stage');
 const merchant = $('merchant');
 const covers = [...stage.querySelectorAll('.covering')];
 const reveals = [...stage.querySelectorAll('.reveal')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-const goods = { basket: 'fruit', cart: 'cloth', fisher: 'rope' };
-let phase = 'cover';
-let at = 0;
-let story;
-let market;
-let records;
-let prediction = null;
-let action = null;
-let animations = [];
-
 const text = (id, value) => { $(id).textContent = value; };
 const visible = (id, yes) => { $(id).hidden = !yes; };
 const amount = n => n > 0 ? `+${n}` : String(n).replace('-', '−');
 const nameOfMove = move => move === SHIP ? '发货' : '发石头';
+
+let pages;
+let pageIndex;
+let furthest;
+let story;
+let narrativeRandom;
+let market;
+let records;
+let prediction;
+let transactions;
+let navButtons;
+let pendingReveal = null;
+let animations = [];
+
+function storyPage(title, lines, next, scene = 'prologue', shortLabel = title) {
+  return { kind: 'story', title, lines, next, scene, shortLabel };
+}
+
+function makePages(encounters) {
+  return [
+    { kind: 'cover', shortLabel: '封面' },
+    storyPage('第一章：陌生人的集市', prologue.slice(0, 2), '走进晨雾 →', 'prologue', '晨雾'),
+    storyPage('木箱里的铜币', prologue.slice(2), '看看石台 →', 'arrival'),
+    storyPage('石台上的旧规矩', tradeRules.slice(0, 2), '读石沿上的账 →', 'rules'),
+    {
+      ...storyPage('石沿上的账', tradeRules.slice(2, 3), '走到石台 →', 'payoffs'),
+      payoffLines: tradeRules.slice(3, 7), afterRules: tradeRules.slice(7),
+    },
+    ...encounters.flatMap((encounter, round) => [
+      { kind: 'trade', shortLabel: `第 ${round + 1} 笔 · 出场`, caption: encounter.name, encounter, round },
+      { kind: 'result', shortLabel: `第 ${round + 1} 笔 · 揭晓`, caption: '包裹揭晓', encounter, round },
+      { kind: 'wallet', shortLabel: `第 ${round + 1} 笔 · 钱包的声音`, caption: '钱包的声音', encounter, round },
+    ]),
+    { kind: 'dispersal', shortLabel: '散集' },
+    { ...storyPage('长老的账', elderOpening, '看看谁在做生意 →', 'elder'), showElder: true },
+    { kind: 'prediction', shortLabel: '认识商人与竞猜' },
+    { kind: 'market', shortLabel: '看演化' },
+    { ...storyPage('长老搁下算盘', [elderClosing], '现实对照 →', 'late-elder'), showElder: true, marketSummary: true },
+    { kind: 'lesson', shortLabel: '现实对照' },
+    storyPage('空白的木牌', coda.slice(0, 1), '走近看看 →', 'coda'),
+    { ...storyPage('木牌前', coda.slice(1), '再玩一次 ↻', 'board'), replay: true },
+  ];
+}
 
 function stopMotion() {
   for (const animation of animations) animation.cancel();
@@ -39,35 +74,82 @@ function focus(id) {
   const element = $(id);
   element.focus({ preventScroll: true });
   const { top, bottom } = element.getBoundingClientRect();
-  if (top < 0 || bottom > window.innerHeight) {
+  const viewport = $('main').getBoundingClientRect();
+  if (top < viewport.top || bottom > Math.min(viewport.bottom, innerHeight)) {
     element.scrollIntoView({ block: 'nearest' });
   }
 }
 
-function setPage(to) {
-  phase = to;
-  visible('theatre', !['prediction', 'market', 'lesson'].includes(to));
-  visible('market-prediction', to === 'prediction');
-  visible('observatory', to === 'market');
-  visible('lesson', to === 'lesson');
-  visible('masthead', to !== 'cover');
-  visible('trade-rules', to === 'prologue');
-  window.scrollTo(0, 0);
+function makeNavigation() {
+  navButtons = pages.map((page, index) => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      if (index > furthest) return;
+      $('chapter-navigation').open = false;
+      goTo(index);
+    });
+    item.append(button);
+    return button;
+  });
+  $('page-links').replaceChildren(...navButtons.map(button => button.parentElement));
 }
 
-function showStage(scene, showCast = false) {
+function renderNavigation() {
+  visible('page-nav', furthest > 0);
+  const page = pages[pageIndex];
+  text('page-position', page.caption ?? page.shortLabel);
+  navButtons.forEach((button, index) => {
+    const reached = index <= furthest;
+    const current = index === pageIndex;
+    button.disabled = !reached;
+    button.title = reached ? pages[index].shortLabel : '尚未到达';
+    button.setAttribute('aria-label', `第 ${index + 1} 页，${button.title}`);
+    if (current) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+}
+
+function showStage(scene, { encounter, elder = false, event } = {}) {
   stage.dataset.scene = scene;
-  scenicImage.src = asset(scene === 'coda' ? 'dusk' : 'dawn');
-  visible('cast', showCast);
+  const sceneAsset = scene === 'coda' || scene === 'board' ? 'dusk' : 'dawn';
+  $('scene-bg').src = asset(sceneAsset);
+  visible('cast', Boolean(encounter) || elder || scene === 'arrival');
+  visible('player', !elder);
+  visible('merchant', Boolean(encounter) || elder);
+  if (encounter || elder) {
+    const name = elder ? 'elder' : encounter.id;
+    merchant.src = asset(name);
+    merchant.dataset.merchant = name;
+  }
+  for (const parcel of stage.querySelectorAll('.parcel')) parcel.hidden = !encounter;
+  for (const cover of covers) cover.hidden = Boolean(event);
+  for (const item of reveals) item.hidden = !event;
+  if (event) {
+    const [player, other] = event.traders;
+    reveals[0].src = asset(player.move === SHIP ? 'goods' : 'stone');
+    reveals[1].src = asset(other.move === SHIP ? encounter.cargoImage : 'stone');
+  }
   visible('cover-title', scene === 'cover');
   visible('story-strip', scene !== 'cover');
 }
 
-function tell(title, copy, speech = '') {
+function showLines(id, lines, tag) {
+  $(id).replaceChildren(...lines.map(line => {
+    const element = document.createElement(tag);
+    element.textContent = line.replace(/^\*|\*$/g, '');
+    return element;
+  }));
+}
+
+function tell(title, lines, { payoffLines = [], afterRules = [] } = {}) {
   text('scene-title', title);
-  text('story', copy);
-  text('speech', speech);
-  visible('speech', Boolean(speech));
+  text('story', lines[0]);
+  showLines('story-more', lines.slice(1), 'p');
+  showLines('rule-board', payoffLines, 'li');
+  showLines('story-after-rules', afterRules, 'p');
+  visible('rule-board', payoffLines.length > 0);
 }
 
 function actions({ choose = false, skip = false, next = '' } = {}) {
@@ -78,144 +160,167 @@ function actions({ choose = false, skip = false, next = '' } = {}) {
   text('next', next);
 }
 
-function reset() {
-  action = null;
-  stopMotion();
-  at = 0;
-  story = createMarket(storyMarket);
-  market = null;
-  records = null;
-  prediction = null;
-  setPage('cover');
-  showStage('cover');
-  focus('start');
+function wallet(balance) {
+  visible('wallet', balance !== undefined);
+  if (balance !== undefined) text('player-wallet', balance);
 }
 
-function showPrologue() {
-  setPage('prologue');
-  showStage('prologue');
-  tell('第一章：陌生人的集市', PROLOGUE);
-  visible('trade-result', false);
-  visible('wallet', false);
-  actions({ next: '走到石台 →' });
-  if (!reduce.matches && typeof $('story').animate === 'function') {
-    animations = [$('narration').animate([
-      { opacity: 0, transform: 'translateY(4px)' },
-      { opacity: 1, transform: 'none' },
-    ], { duration: 310, easing: 'ease-out' })];
+function renderTrade(page, withMotion) {
+  const { encounter, round, kind } = page;
+  const transaction = transactions[round];
+  if (kind === 'wallet') {
+    showStage('wallet');
+    tell('钱包的声音', [transaction.note]);
+    wallet(transaction.event.traders[0].wallet);
+    actions({ next: round < 4 ? '下一位 →' : '散集 →' });
+    return;
   }
-  focus('scene-title');
-}
-
-function showEncounter() {
-  action = null;
-  stopMotion();
-  const encounter = encounters[at];
-  setPage('choice');
-  showStage('trade', true);
-  merchant.src = asset(encounter.id);
-  merchant.dataset.merchant = encounter.id;
-  for (const cover of covers) cover.hidden = false;
-  for (const item of reveals) item.hidden = true;
-  tell(`第 ${at + 1} 笔 · ${encounter.name}`, encounter.story, encounter.greeting);
-  text('player-wallet', story.agents[0].wallet);
-  visible('wallet', true);
-  visible('trade-result', false);
-  actions({ choose: true });
-  if (!reduce.matches && typeof merchant.animate === 'function') {
-    animations = [merchantArrival(merchant, encounter.id)];
+  const showResult = kind === 'result';
+  const event = showResult ? transaction.event : undefined;
+  showStage('trade', { encounter, event });
+  const title = `第 ${round + 1} 笔 · ${encounter.name}`;
+  if (!showResult) {
+    tell(title, [encounter.story]);
+    wallet(transaction?.before ?? story.agents[0].wallet);
+    actions(transaction ? { next: '查看揭晓 →' } : { choose: true });
+    if (withMotion && !reduce.matches && typeof merchant.animate === 'function') {
+      animations = [merchantArrival(merchant, encounter.id)];
+    }
+    return;
   }
-  focus('scene-title');
-}
-
-function showResult(current, withMotion) {
-  if (phase !== 'reveal' || action !== current) return;
-  stopMotion();
-  phase = 'result';
-  const { event, encounter } = current;
   const [player, other] = event.traders;
-  const coverLabel = other.move === SHIP ? encounter.cargo ?? '货物' : '石头';
-  reveals[0].src = asset(player.move === SHIP ? 'goods' : 'stone');
-  reveals[1].src = asset(other.move === SHIP ? goods[encounter.id] ?? 'goods' : 'stone');
-  for (const cover of covers) cover.hidden = true;
-  for (const item of reveals) item.hidden = false;
-  tell(`第 ${at + 1} 笔 · ${encounter.name}`, tradeStory(encounter, player.move));
-  text('player-wallet', player.wallet);
+  tell(title, [tradeStory(encounter, player.move)]);
+  wallet(player.wallet);
+  const otherCargo = other.move === SHIP ? encounter.cargo : '石头';
   text('trade-result',
-    `你${nameOfMove(player.move)}，${amount(player.delta)} 铜币。对方包里是${coverLabel}，${amount(other.delta)} 铜币。两人净收益合计 ${amount(player.delta + other.delta)}。`);
+    `你${nameOfMove(player.move)}，${amount(player.delta)} 铜币。对方包里是${otherCargo}，${amount(other.delta)} 铜币。两人净收益合计 ${amount(player.delta + other.delta)}。`);
   visible('trade-result', true);
-  actions({ next: at + 1 < encounters.length ? '下一位 →' : '散集 →' });
-  if (withMotion && !reduce.matches) {
+  actions({ next: '听听钱包的声音 →' });
+  if (withMotion && !reduce.matches && typeof merchant.animate === 'function') {
     animations = [merchantResponse(merchant, encounter.id, player.move === SHIP)];
   }
-  focus('next');
+}
+
+function resetMarket() {
+  market = createMarket(levelOneMarket);
+  records = [initialMetrics(market)];
+  $('season-notes').open = false;
+  $('season-ledger').open = false;
+}
+
+function renderMarket() {
+  const historical = pageIndex < furthest;
+  const latest = records.at(-1);
+  const feedback = predictionFeedback(latest, prediction);
+  renderObservatory(records);
+  $('reset-market').disabled ||= historical;
+  text('prediction-heading', feedback.heading);
+  text('prediction-result', feedback.copy);
+  $('season-vignette').dataset.quarter = latest.quarter;
+  text('season-heading', latest.quarter ? `第 ${latest.quarter} 季` : '开市');
+  text('season-copy', latest.quarter === 0
+    ? '算盘刚拨过第一档，石台前的人还等着开市。'
+    : seasonNotes[latest.quarter - 1] ?? '算盘停了，石台前也静了。');
+  const witnessed = seasonNotes.slice(0, latest.quarter);
+  showLines('season-notes-list', witnessed.map((line, index) => `第 ${index + 1} 季 · ${line}`), 'li');
+  visible('season-notes', witnessed.length > 0);
+}
+
+function renderPage(withMotion) {
+  const page = pages[pageIndex];
+  visible('theatre', !['prediction', 'market', 'lesson'].includes(page.kind));
+  visible('market-prediction', page.kind === 'prediction');
+  visible('observatory', page.kind === 'market');
+  visible('lesson', page.kind === 'lesson');
+  visible('masthead', page.kind !== 'cover');
+  renderNavigation();
+  $('main').scrollTop = 0;
+  window.scrollTo(0, 0);
+  if (page.kind === 'prediction') {
+    renderPredictionOptions(records[0].counts, prediction);
+    visible('prediction-return', Boolean(prediction));
+    $('prediction-form').querySelector('[type="submit"]').hidden = Boolean(prediction);
+    focus('prediction-title');
+    return;
+  }
+  if (page.kind === 'market') {
+    renderMarket();
+    focus('market-title');
+    return;
+  }
+  if (page.kind === 'lesson') {
+    text('reality-copy', reality);
+    focus('lesson-title');
+    return;
+  }
+  if (page.kind === 'cover') {
+    showStage('cover');
+    focus('start');
+    return;
+  }
+
+  visible('trade-result', false);
+  if (['trade', 'result', 'wallet'].includes(page.kind)) {
+    renderTrade(page, withMotion);
+  } else if (page.kind === 'dispersal') {
+    showStage('dispersal');
+    const balance = story.agents[0].wallet;
+    tell('散集', [dispersal, dispersalNote(transactions, balance, 10)]);
+    wallet(balance);
+    actions({ next: '听长老算账 →' });
+  } else {
+    showStage(page.scene, { elder: page.showElder });
+    const lines = page.marketSummary ? [...page.lines, marketReflection(records)] : page.lines;
+    tell(page.title, lines, page);
+    wallet();
+    actions({ next: page.next });
+    if (withMotion && !reduce.matches && typeof $('narration').animate === 'function') {
+      animations = [$('narration').animate([
+        { opacity: 0, transform: 'translateY(4px)' },
+        { opacity: 1, transform: 'none' },
+      ], { duration: 310, easing: 'ease-out' })];
+    }
+  }
+  focus('scene-title');
+}
+
+function goTo(index, withMotion = false) {
+  if (!pages[index]) return;
+  pendingReveal = null;
+  stopMotion();
+  pageIndex = index;
+  furthest = Math.max(furthest, index);
+  renderPage(withMotion);
+}
+
+function advance(withMotion = true) {
+  if (pages[pageIndex].replay) reset();
+  else goTo(pageIndex + 1, withMotion);
 }
 
 async function choose(move) {
-  if (phase !== 'choice') return;
-  const encounter = encounters[at];
+  const { kind, encounter, round } = pages[pageIndex];
+  if (kind !== 'trade' || transactions[round]) return;
+  const before = story.agents[0].wallet;
   const { market: next, event } = settleTrade(story, PLAYER_ID, encounter.id, move);
   story = next;
-  const current = { event, encounter };
-  action = current;
+  const chosen = { event, encounter, before, note: walletNote(event, narrativeRandom) };
+  transactions[round] = chosen;
   stopMotion();
-  phase = 'reveal';
-  visible('speech', false);
   if (reduce.matches || typeof merchant.animate !== 'function') {
-    showResult(current, false);
+    advance();
     return;
   }
+  pendingReveal = chosen;
   actions({ skip: true });
   focus('skip');
   animations = uncoverParcels(covers);
   await Promise.allSettled(animations.map(animation => animation.finished));
-  showResult(current, true);
+  if (pendingReveal === chosen) advance();
 }
 
-function showClosingMarket() {
-  stopMotion();
-  setPage('market-intro');
-  showStage('prologue');
-  const balance = story.agents[0].wallet;
-  tell('散集', `集市散了。你数了数钱包，五笔交易后还剩 ${balance} 枚铜币。长老在石台边拨着算盘，把这一个季度所有商人的账都算了出来。赚得少的人开始学赚得多的人。`);
-  visible('wallet', true);
-  visible('trade-result', false);
-  actions({ next: '看集市演化 →' });
-  focus('scene-title');
-}
-
-function resetMarket() {
-  market = createMarket(classroomMarket);
-  records = [initialMetrics(market)];
-}
-
-function showPrediction() {
-  resetMarket();
-  setPage('prediction');
-  renderPredictionOptions(records[0].counts);
-  focus('prediction-title');
-}
-
-function renderMarket() {
-  renderObservatory(records);
-  const feedback = predictionFeedback(records.at(-1), prediction);
-  text('prediction-heading', feedback.heading);
-  text('prediction-result', feedback.copy);
-}
-
-function startMarket(event) {
-  event.preventDefault();
-  if (phase !== 'prediction') return;
-  const selected = new FormData(event.currentTarget).get('strategy');
-  if (!selected || !Object.hasOwn(records[0].counts, selected)) return;
-  prediction = selected;
-  setPage('market');
-  renderMarket();
-  focus('market-title');
-}
-
-function runTo(target = (market?.quarter ?? 0) + 1) {
-  if (phase !== 'market') return;
+function runTo(target = market.quarter + 1) {
+  if (pages[pageIndex].kind !== 'market' || pageIndex < furthest) return;
   while (market.quarter < Math.min(target, SEASONS)) {
     const { market: next, metrics } = advanceQuarter(market);
     market = next;
@@ -225,57 +330,52 @@ function runTo(target = (market?.quarter ?? 0) + 1) {
   if (market.quarter === SEASONS) focus('prediction-feedback');
 }
 
-function finish() {
-  if (phase !== 'market' || market.quarter !== SEASONS) return;
-  setPage('lesson');
-  text('lesson-result', marketReflection(records));
-  focus('lesson-title');
+function reset() {
+  narrativeRandom = createRandom(crypto.getRandomValues(new Uint32Array(1))[0]);
+  const lineup = selectEncounters(narrativeRandom);
+  pages = makePages(lineup);
+  story = createMarket({ merchants: [{ id: PLAYER_ID }, ...lineup] });
+  transactions = [];
+  prediction = null;
+  furthest = 0;
+  resetMarket();
+  $('chapter-navigation').open = false;
+  makeNavigation();
+  const count = market.agents.length;
+  text('prediction-intro', `开市时有 ${count} 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。`);
+  text('market-parameters', `${count} 名商人 · 每季度两轮 · 共六季度`);
+  goTo(0);
 }
 
-function showCoda() {
-  if (phase !== 'lesson') return;
-  setPage('coda');
-  showStage('coda');
-  tell('空白的木牌', CODA);
-  visible('wallet', false);
-  visible('trade-result', false);
-  actions({ next: '再玩一次 ↻' });
-  focus('scene-title');
-}
-
-function advance() {
-  switch (phase) {
-    case 'prologue': showEncounter(); break;
-    case 'result':
-      if (at + 1 < encounters.length) { at += 1; showEncounter(); }
-      else showClosingMarket();
-      break;
-    case 'market-intro': showPrediction(); break;
-    case 'coda': reset(); break;
-  }
-}
-
-$('start').addEventListener('click', showPrologue);
-$('next').addEventListener('click', advance);
+$('start').addEventListener('click', () => advance());
+$('next').addEventListener('click', () => advance());
 $('reset').addEventListener('click', reset);
 $('ship').addEventListener('click', () => choose(SHIP));
 $('stone').addEventListener('click', () => choose(STONE));
-$('skip').addEventListener('click', () => showResult(action, false));
-$('prediction-form').addEventListener('submit', startMarket);
+$('skip').addEventListener('click', () => { if (pendingReveal) advance(false); });
+$('prediction-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (pages[pageIndex].kind !== 'prediction' || prediction) return;
+  const selected = new FormData(event.currentTarget).get('strategy');
+  if (!selected || !Object.hasOwn(records[0].counts, selected)) return;
+  prediction = selected;
+  advance();
+});
+$('prediction-return').addEventListener('click', () => advance());
 $('step-season').addEventListener('click', () => runTo());
 $('run-seasons').addEventListener('click', () => runTo(SEASONS));
 $('reset-market').addEventListener('click', () => {
-  if (phase !== 'market') return;
+  if (pages[pageIndex].kind !== 'market' || pageIndex < furthest) return;
   resetMarket();
   renderMarket();
   focus('step-season');
 });
-$('lesson-next').addEventListener('click', finish);
-$('to-coda').addEventListener('click', showCoda);
+$('lesson-next').addEventListener('click', () => { if (market.quarter === SEASONS) advance(); });
+$('to-coda').addEventListener('click', () => advance());
 reduce.addEventListener('change', event => {
   if (!event.matches) return;
-  stopMotion();
-  showResult(action, false);
+  if (pendingReveal) advance(false);
+  else stopMotion();
 });
 
 reset();

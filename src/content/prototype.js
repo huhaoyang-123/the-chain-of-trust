@@ -14,3 +14,10 @@ export const classroomMarket = {
     Array.from({ length: 3 }, (_, index) => ({ id: `${strategy}-${index + 1}`, strategy })),
   ),
 };
+
+export const levelOneMarket = {
+  seed: 20261131,
+  merchants: Object.values(STRATEGIES).flatMap(strategy =>
+    Array.from({ length: 5 }, (_, index) => ({ id: `${strategy}-${index + 1}`, strategy })),
+  ),
+};

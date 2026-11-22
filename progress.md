@@ -1,15 +1,25 @@
 # 信任链工程进度
 
-最后更新为 2026-11-22（Asia/Shanghai）。T4 的完整第 1 关已随 [PR #3](https://github.com/huhaoyang-123/the-chain-of-trust/pull/3) 合入 `main`。本轮补齐双语封面、开局教学和策略竞猜，启动与验证方法见 [README](README.md)。
+最后更新为 2026-11-22（Asia/Shanghai）。本轮以用户提供的新版 Markdown 替换旧稿，按新版完善第 1 关的剧情、分屏、底部导航和画面。启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
-- 内容与呈现：[项目设计原稿](docs/design/game-design.md)、[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
+- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关执行规格](docs/specs/level-01-market.md)
+- 美术与补写：[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-22 按新版设计完善第 1 关
+
+- 基于 `main` 的 `23e2a5d`，工作分支 `feat/level-one-revised-design`。新版 Markdown 整份入库并作为当前依据，旧稿在 Git 历史中留存。
+- 晨雾和旧规矩拆为四页。八位陌生人的开场与十六个揭晓分支保留新版正文，前两笔固定，后三笔不重复抽取。每笔单独呈现原稿的「钱包的声音」。散集旁白按实际钱包和遇到的人调整。
+- 底部只显示章名，点开才出现页点。正文和导航各占空间。回看保持当时的交易、余额、竞猜和账页，未到达页不可用。光色从早春晨雾、散集见光过渡到傍晚木牌，补齐卖花老妇、磨刀匠、挑水汉子、长老及道具。
+- 本关采用新版示例的 20 名商人，保留每季两轮和六季。实跑发货率为 75%、40%、22.5%、5%、0%、0%。末两季净收益为 0，财富停在 314。
+- `npm test` 通过 11 项，Microsoft Edge 的 `npm run test:browser` 通过 3 项。核验设计文档原文、两套对手队列、四种交易结果、底栏折叠与解锁、回看避免重复结算、390 像素与减少动画。114 个仓库本地文档链接通过检查。
+- 下一步 T5 按新版校对第 2 关规格，在公示牌前接续。实际课堂阅读节奏、投影显示与教学效果待试玩。
 
 ## 2026-11-22 第 1 关开场与策略竞猜
 

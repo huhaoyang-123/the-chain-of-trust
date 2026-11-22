@@ -24,6 +24,19 @@
 | [rope.webp](level-one/rope.webp) | 提鱼篓老汉的麻绳 | `51ba067f75e8f078c7549ad00a8c8bd2a1d617fe983bb642881e713ddac5bdb3` |
 | [coin.webp](level-one/coin.webp) | 账页和钱包中的铜币 | `ce780e15ebc9fecdd0ce9461cc8117870a7fc109bd0972f0b3a7347b4265c267` |
 
+## 第 1 关新版剧情补充素材
+
+2026-11-22 使用内置图像生成工具，沿用项目斗笠人样稿的低饱和色、写实比例、纸纹与淡墨边缘。全身角色朝石台内侧，脚与道具保留在画内。道具以可放在石面上的侧视角绘制。原始透明 PNG 保留，画内留白裁切后转换为 WebP。
+
+| 文件 | 画面提示 | SHA-256 |
+| --- | --- | --- |
+| [flower.webp](level-one/flower.webp) | 灰紫围裙、灰发、挽扁竹篮的卖花老妇，篮里有浅桃色杏花。 | `3de6e1f8c394f339e1c1c98f32caa8ac5bc817d7aaed3f751d1a25c7af773371` |
+| [grinder.webp](level-one/grinder.webp) | 深灰短衣、褐围裙的磨刀匠，随身带长凳、磨石和小水罐。 | `313b929e75d233852084627e014cf6576ae26a09ef035b0b5e68e7a3261dfe17` |
+| [water.webp](level-one/water.webp) | 穿洗旧灰蓝短衣的挑水汉子，竹扁担两侧各吊一只木桶。 | `7b935c966d80b45f591da35df501fdb27dc263271241004879263ed47461f907` |
+| [elder.webp](level-one/elder.webp) | 灰绿长衣、疏白胡须的长老，低头看手里旧木算盘。 | `13354f907ba3c74e8b99a9e8dc378594f6e2f38c57513e2f172b35c0287031ca` |
+| [blossom.webp](level-one/blossom.webp) | 一枝横放的早杏花，花瓣淡桃色，枝端以旧湿布包着。 | `14f8c8221ad070ece82da6e24a3c8b5f5df6c140fb9b768599e878b962a0b7b6` |
+| [salt.webp](level-one/salt.webp) | 解开的浅褐粗布袋，露出灰白粗盐颗粒。 | `63913a5e7bee8f24b88ad044b3faf842f2cf5ba4e95d69b71dd6819d68a1bd22` |
+
 ## T3 历史试局素材
 
 两张图片于 2026-11-21 使用内置图像生成制作，源 PNG 保留，游戏文件按比例缩小并编码为 WebP。人物透明通道保留。两张图由本项目首次用于 T3。

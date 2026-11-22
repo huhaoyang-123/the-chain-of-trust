@@ -22,6 +22,10 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
   outline-offset: 4px;
 }
 .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto 30px; }
+.shell:has(.page-nav:not([hidden])) {
+  height: 100svh; margin-bottom: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.shell:has(.page-nav:not([hidden])) main { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .masthead[hidden] + main { padding-top: clamp(12px, 4vh, 36px); }
 .masthead { min-height: 57px; display: flex; align-items: center; gap: 20px; color: #ded9c9; }
 .brand { font: 700 22px var(--serif); letter-spacing: .16em; }
@@ -30,7 +34,7 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .text-button:hover:not(:disabled) { text-decoration-thickness: 2px; }
 
 .stage {
-  height: clamp(392px, calc(100svh - 292px), 490px);
+  height: clamp(365px, calc(100svh - 338px), 490px);
   position: relative;
   overflow: hidden;
   isolation: isolate;
@@ -39,11 +43,27 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
   border-bottom: 0;
 }
 .stage[data-scene="cover"] { height: clamp(400px, calc(100svh - 92px), 640px); border-bottom: 1px solid #7c877f; }
+.stage:is([data-scene="trade"], [data-scene="elder"], [data-scene="late-elder"], [data-scene="arrival"]) { min-height: 392px; }
 .art-plane { position: absolute; width: 100%; aspect-ratio: 1672 / 941; top: 50%; transform: translateY(-48%); }
 .stage[data-scene="cover"] .art-plane, .stage[data-scene="coda"] .art-plane { transform: translateY(-50%); }
 .scenery, .cast, .stage-shade { width: 100%; height: 100%; position: absolute; inset: 0; }
 .scenery { object-fit: cover; }
+.stage[data-scene="rules"], .stage[data-scene="payoffs"] { height: clamp(230px, 42svh, 360px); }
+.stage[data-scene="rules"] .art-plane, .stage[data-scene="payoffs"] .art-plane { transform: translateY(-60%); }
+.stage[data-scene="wallet"] { height: clamp(255px, 47svh, 390px); }
+.stage[data-scene="dispersal"] .scenery, .stage[data-scene="elder"] .scenery { filter: brightness(1.12) saturate(1.06); }
+.stage[data-scene="late-elder"] .scenery { filter: brightness(.86) saturate(.68); }
+.stage[data-scene="board"] .art-plane { transform: translateY(-50%) scale(1.12); }
 .stage-shade { pointer-events: none; box-shadow: inset 0 0 75px #1a24257d; }
+.stage-air { display: none; position: absolute; pointer-events: none; inset: 0; overflow: hidden; }
+.stage:is([data-scene="prologue"], [data-scene="wallet"], [data-scene="late-elder"]) .stage-air { display: block; }
+.stage-air::after {
+  content: ""; position: absolute; inset: 28% -20% 8%;
+  background: radial-gradient(ellipse at 25% 64%, #e1e7df40, transparent 38%),
+              radial-gradient(ellipse at 66% 68%, #dce6e639, transparent 53%);
+  animation: river-mist 14s ease-in-out infinite alternate;
+}
+@keyframes river-mist { from { transform: translateX(-7%); } to { transform: translateX(8%); } }
 .stage[data-scene="cover"] .stage-shade { background: linear-gradient(90deg,#172523ed,#2432317a 53%,#15242609); }
 .cover-title { position: absolute; top: 50%; left: 8%; transform: translateY(-50%); color: #f1e9d4; }
 .cover-title h1 { margin: 0; font: 700 clamp(50px, 9vw, 110px)/1.06 var(--serif); letter-spacing: .13em; }
@@ -54,7 +74,7 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .actor { position: absolute; bottom: 22%; height: 59%; width: 28%; object-fit: contain; object-position: bottom center; transform-origin: center bottom; }
 .player { left: 5.5%; }
 .merchant { right: 5.5%; }
-.merchant[data-merchant="cart"] { width: 35%; right: 1.6%; }
+.merchant:is([data-merchant="cart"],[data-merchant="water"],[data-merchant="grinder"]) { width: 35%; right: 1.6%; }
 .parcel { position: absolute; bottom: 38.5%; width: 9.5%; aspect-ratio: 1.34; }
 .parcel-left { left: 34.3%; }
 .parcel-right { right: 31.8%; }
@@ -68,8 +88,8 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .wallet img { width: 21px; height: 21px; object-fit: contain; }
 #player-wallet { font-size: 18px; color: var(--ink); font-weight: 750; }
 #narration p { max-width: 55em; margin: 7px 0 0; font: 500 clamp(16px,1.55vw,19px)/1.72 var(--serif); }
-#narration .trade-rules { max-width: 76em; border-left: 2px solid #8c9383; margin-top: 13px; padding-left: 11px; font: 400 14px/1.75 var(--sans); }
-#narration .speech { color: #4e5650; font-size: 16px; }
+.rule-board { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; list-style: none; padding: 0; margin: 10px 0; max-width: 48em; }
+.rule-board li { border-top: 1px solid #b7b3a3; padding: 7px 0; font: 600 15px/1.45 var(--serif); }
 .trade-result { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #b8b2a0; font-size: 13px; line-height: 1.6; }
 .actions { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .options { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -114,6 +134,7 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 }
 .prediction-options label:hover { background: #f4eddb; }
 .prediction-options label:has(input:checked) { border-color: #526b5d; box-shadow: inset 0 0 0 1px #526b5d; background: #f4eddb; }
+.prediction-options label:has(input:disabled) { cursor: default; }
 .prediction-options input { margin: 0; accent-color: #526b5d; }
 .prediction-options input:focus-visible { outline: 2px solid #526b5d; outline-offset: 3px; }
 .prediction-options strong { font-size: 15px; }
@@ -128,6 +149,25 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .kpis span { display:block; color:var(--muted); font-size:12px; }
 .kpis strong { font-size: clamp(19px,2.4vw,30px); font-variant-numeric:tabular-nums; }
 .kpis small, figcaption small { font-size:11px; color:var(--muted); }
+.season-vignette {
+  position: relative; isolation: isolate; overflow: hidden; display: grid; align-items: end; min-height: 125px;
+  color: #faf0dc; margin: 16px 0; background: #374742;
+}
+.season-vignette img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: filter 450ms; }
+.season-vignette::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #172523ed, #24323198 68%, #17252338); }
+.season-vignette > div { padding: 14px; max-width: 60em; }
+.season-vignette h3 { margin: 0 0 4px; font: 700 19px/1.3 var(--serif); }
+.season-vignette p { margin: 0; font: 500 15px/1.6 var(--serif); }
+.season-vignette[data-quarter="1"] img { filter: brightness(1.13) saturate(1.16); }
+.season-vignette[data-quarter="2"] img { filter: brightness(1.04) sepia(.17) saturate(1.2); }
+.season-vignette[data-quarter="3"] img { filter: sepia(.35) saturate(.87); }
+.season-vignette[data-quarter="4"] img { filter: brightness(.83) saturate(.60); }
+.season-vignette:is([data-quarter="5"],[data-quarter="6"]) img { filter: brightness(.77) saturate(.40) hue-rotate(17deg); }
+.season-vignette:is([data-quarter="5"], [data-quarter="6"])::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 -20%;
+  background: radial-gradient(ellipse at 68% 58%, #dce6e659, transparent 53%);
+  animation: river-mist 14s ease-in-out infinite alternate;
+}
 .chart-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:18px 0; }
 figure { margin:0; min-width:0; }
 figcaption { font-weight:700; font-size:14px; }
@@ -149,8 +189,10 @@ figcaption small { margin-left:7px; font-weight:400; }
 .strategy-strip span, .strategy-legend span, .strategy-mark { min-width:19px; padding:3px; text-align:center; color:var(--mark-ink); background:var(--mark); border:1px solid #898875; font-size:11px; font-weight:650; }
 .strategy-history { display:grid; grid-template-columns:1fr 1fr; gap:5px 20px; font-size:12px; }
 .strategy-history>div { display:grid; grid-template-columns:46px minmax(0,1fr); align-items:center; gap:4px; }
-.strategy-strip { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:2px; }
+.strategy-strip { display:grid; grid-template-columns:repeat(20,minmax(0,1fr)); gap:2px; }
 .season-data { margin-top:15px; font-size:13px; border-top:1px solid #aca795; padding-top:9px; }
+#season-notes-list { padding: 0; list-style: none; line-height: 1.7; }
+#season-notes-list li + li { margin-top: 6px; }
 .table-scroll { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; margin-top:9px; white-space:nowrap; text-align:right; }
 th, td { padding:6px; border-bottom:1px solid #b8b1a0; }
@@ -160,6 +202,48 @@ th:first-child { text-align:left; }
 .lesson { max-width:800px; margin:0 auto; }
 .lesson > p:not(.section-label) { font:500 18px/1.85 var(--serif); max-width:36em; }
 .lesson .choice { margin-top:7px; }
+.page-nav {
+  min-width: 0; margin-top: 6px; padding: 0 10px;
+  color: #ede5d1; background: #222c2a; border-top: 1px solid #54645c;
+}
+.chapter-navigation summary {
+  display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; align-items: center;
+  min-height: 42px; list-style: none;
+}
+.chapter-navigation summary::-webkit-details-marker { display: none; }
+.chapter-navigation summary::after {
+  content: ""; width: 6px; height: 6px; margin-right: 3px;
+  border-right: 1px solid #cdc6af; border-bottom: 1px solid #cdc6af; transform: rotate(45deg);
+}
+.chapter-navigation[open] summary::after { transform: rotate(225deg); }
+.chapter-nav-title { font: 650 15px/1.2 var(--serif); white-space: nowrap; }
+.chapter-nav-title small { margin-right: 5px; font: 500 11px var(--sans); color: #c2cbbd; }
+#page-position {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right;
+  font-size: 11px; color: #c2cbbd;
+}
+.chapter-navigation ol {
+  list-style: none; margin: 0; padding: 2px 0 8px;
+  display: grid; grid-template-columns: repeat(28,minmax(0,1fr)); max-width: 900px;
+}
+.chapter-navigation li { min-width: 0; }
+.chapter-navigation button {
+  display: grid; place-items: center; width: 100%; min-height: 28px; padding: 0;
+  background: transparent; border: 0; color: #ded5bb;
+}
+.chapter-navigation button::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: #9ab2a0;
+}
+.chapter-navigation button:hover:not(:disabled)::before { background: #ede2c3; }
+.chapter-navigation button[aria-current="page"]::before {
+  background: #f1dba8; box-shadow: 0 0 0 3px #222c2a, 0 0 0 4px #d2bd91;
+}
+.chapter-navigation button:disabled { opacity: 1; }
+.chapter-navigation button:disabled::before { background: transparent; border: 1px solid #66776e; }
+
+@media(max-width:850px) {
+  .chapter-navigation ol { grid-template-columns: repeat(14,minmax(0,1fr)); }
+}
 
 @media(max-width:720px) {
   .shell { width:calc(100% - 24px); margin-bottom:15px; }
@@ -168,6 +252,8 @@ th:first-child { text-align:left; }
   .chapter { padding-left:9px; font-size:10px; }
   .text-button { font-size:12px; white-space:nowrap; }
   .stage, .stage[data-scene="cover"] { height:auto; aspect-ratio:16/9; min-height:0; }
+  .stage:is([data-scene="trade"], [data-scene="elder"], [data-scene="late-elder"], [data-scene="arrival"]) { min-height: 0; }
+  .stage:is([data-scene="rules"],[data-scene="payoffs"],[data-scene="wallet"]) { height: auto; }
   .stage[data-scene="cover"] { min-height: 226px; }
   .stage[data-scene="cover"] .art-plane { height: 100%; }
   .art-plane { top:0; transform:none !important; }
@@ -181,9 +267,17 @@ th:first-child { text-align:left; }
   .chart-grid, .strategy-history, .prediction-options { grid-template-columns:1fr; gap:13px; }
   .prediction-options { gap: 8px; }
   .strategy-history { gap:5px; }
+  .strategy-strip { grid-template-columns: repeat(10,minmax(0,1fr)); }
   .strategy-strip span { min-width:0; padding:3px 0; }
+  .rule-board { grid-template-columns: 1fr; gap: 0; }
+  .page-nav { padding-inline: 7px; }
+  .chapter-navigation button { min-height: 32px; }
   .market-end { align-items:flex-start; flex-wrap:wrap; }
+}
+@media(max-width:370px) {
+  .chapter-navigation ol { grid-template-columns: repeat(10,minmax(0,1fr)); }
 }
 @media(prefers-reduced-motion:reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; }
+  .stage-air::after, .season-vignette::before { animation: none !important; }
 }

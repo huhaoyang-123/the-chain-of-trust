@@ -33,6 +33,7 @@
               </div>
             </div>
             </div>
+            <div class="stage-air" aria-hidden="true"></div>
             <div class="stage-shade" aria-hidden="true"></div>
             <div class="cover-title" id="cover-title">
               <h1>信任链</h1>
@@ -50,8 +51,9 @@
             </div>
             <div id="narration">
               <p id="story"></p>
-              <p class="trade-rules" id="trade-rules" hidden>每笔交易，双方各把一个包裹放上石台。包裹里要么是货物（发货），要么是石头（不发货）。双方同时交出包裹，再同时打开。揭开前，谁也看不到对方的选择。</p>
-              <p class="speech" id="speech" hidden></p>
+              <div id="story-more"></div>
+              <ul class="rule-board" id="rule-board" hidden></ul>
+              <div id="story-after-rules"></div>
             </div>
             <p class="trade-result" id="trade-result" role="status" aria-atomic="true" hidden></p>
             <div class="actions">
@@ -73,7 +75,7 @@
               <h2 id="prediction-title" tabindex="-1">认识集市上的商人</h2>
             </div>
           </header>
-          <p class="market-note">开市时有 12 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。</p>
+          <p class="market-note" id="prediction-intro"></p>
           <form id="prediction-form">
             <fieldset aria-describedby="prediction-criterion">
               <legend>你猜哪种策略会赢？</legend>
@@ -81,6 +83,7 @@
               <div class="prediction-options" id="prediction-options"></div>
             </fieldset>
             <button class="choice" type="submit">确认预测，开始推演 <span aria-hidden="true">→</span></button>
+            <button class="choice" id="prediction-return" type="button" hidden>回到账页 →</button>
           </form>
         </section>
 
@@ -89,7 +92,7 @@
             <div>
               <p class="section-label">陌生人的集市</p>
               <h2 id="market-title" tabindex="-1">看演化</h2>
-              <p>12 名商人 · 每季度两轮 · 共六季度</p>
+              <p id="market-parameters"></p>
             </div>
             <div class="market-actions">
               <button class="choice" id="step-season" type="button">下一季度</button>
@@ -97,7 +100,7 @@
               <button class="text-button ink-button" id="reset-market" type="button" disabled>重置推演</button>
             </div>
           </header>
-          <p class="market-note">每轮随机配对，每季结束后，商人有机会效仿当季赚得比自己多的人。图表记录这 12 人的模拟结果。你的五笔交易另记。</p>
+          <p class="market-note">每轮随机配对。季末各人随机看一位同行的账，若对方当季赚得更多，就学他的做法。你在石台前的五笔交易另记。</p>
           <div class="prediction-note" id="prediction-feedback" tabindex="-1" role="group" aria-labelledby="prediction-heading" aria-describedby="prediction-result">
             <h3 id="prediction-heading"></h3>
             <p id="prediction-result"></p>
@@ -106,7 +109,14 @@
             <div><span>目前进度</span><strong id="quarter-value">0 / 6</strong></div>
             <div><span>本季发货率</span><strong id="rate-value">—</strong></div>
             <div><span>本季净收益</span><strong id="income-value">—</strong></div>
-            <div><span>市场总财富</span><strong id="wealth-value">120</strong><small> 铜币</small></div>
+            <div><span>市场总财富</span><strong id="wealth-value"></strong><small> 铜币</small></div>
+          </div>
+          <div class="season-vignette" id="season-vignette" data-quarter="0">
+            <img src="/assets/level-one/dawn.webp" alt="">
+            <div aria-live="polite">
+              <h3 id="season-heading"></h3>
+              <p id="season-copy"></p>
+            </div>
           </div>
           <div class="chart-grid">
             <figure><figcaption>发货率 <small>发货动作占双方全部动作的比例</small></figcaption><ol class="chart chart-rate" id="rate-chart" aria-label="各季度发货率"></ol></figure>
@@ -117,30 +127,41 @@
             <ul class="strategy-legend" id="strategy-legend"></ul>
             <div id="strategy-history" class="strategy-history"></div>
           </figure>
-          <details class="season-data">
+          <details class="season-data" id="season-ledger">
             <summary>查看各季账目</summary>
             <div class="table-scroll" tabindex="0" role="region" aria-label="各季度市场账目">
               <table>
-                <thead><tr><th scope="col">季度</th><th scope="col">发货率</th><th scope="col">净收益</th><th scope="col">总财富</th><th scope="col">发货</th><th scope="col">石头</th><th scope="col">以牙还牙</th><th scope="col">记仇</th></tr></thead>
+                <thead><tr><th scope="col">季度</th><th scope="col">发货率</th><th scope="col">净收益</th><th scope="col">总财富</th><th scope="col">老好人</th><th scope="col">骗子</th><th scope="col">以牙还牙</th><th scope="col">记仇者</th></tr></thead>
                 <tbody id="season-rows"></tbody>
               </table>
             </div>
           </details>
+          <details class="season-data" id="season-notes" hidden>
+            <summary>回看各季见闻</summary>
+            <ol id="season-notes-list"></ol>
+          </details>
           <div class="market-end">
             <p id="market-end-note">观察完六季后，继续读这一关的现实对照。</p>
-            <button class="choice continue" id="lesson-next" type="button" hidden>现实对照 →</button>
+            <button class="choice continue" id="lesson-next" type="button" hidden>听长老说完 →</button>
           </div>
         </section>
 
         <section class="lesson paper" id="lesson" aria-labelledby="lesson-title" hidden>
           <p class="section-label">第一章 · 现实对照</p>
           <h2 id="lesson-title" tabindex="-1">为什么交易需要信任？</h2>
-          <p id="lesson-result"></p>
-          <p>从单笔交易看，无论对方怎么选，给石头都能让自己多赚 1 枚铜币；但双方都发货时，两人合计赚 4 枚，双方都给石头时合计为 0。</p>
-          <p>现实中，银行和支付平台可以充当可信第三方。《比特币白皮书》提出的问题是，陌生人能否在没有这种中介的情况下完成可信的交易？</p>
+          <p id="reality-copy"></p>
           <button class="choice continue" id="to-coda" type="button">回到集市 →</button>
         </section>
       </main>
+      <nav id="page-nav" class="page-nav" aria-label="本章页面" hidden>
+        <details id="chapter-navigation" class="chapter-navigation">
+          <summary>
+            <span class="chapter-nav-title"><small>第一章</small> 陌生人的集市</span>
+            <span id="page-position"></span>
+          </summary>
+          <ol id="page-links" aria-label="各页进度"></ol>
+        </details>
+      </nav>
     </div>
     <script type="module" src="/src/app/main.js"></script>
   </body>
