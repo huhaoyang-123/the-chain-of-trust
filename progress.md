@@ -1,16 +1,24 @@
 # 信任链工程进度
 
-最后更新为 2026-11-22（Asia/Shanghai）。前两关已接通，第二关的记账先生和五位商人使用独立的新立绘。启动方法见 [README](README.md)。
+最后更新为 2026-11-22（Asia/Shanghai）。前三章已接通。第三章「换马甲」包含四位新人、两条冷启动路线、开户押金与查获率试验。启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
-- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关执行规格](docs/specs/level-01-market.md)、[第 2 关任务与验收](docs/specs/level-02-noticeboard.md)
+- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关](docs/specs/level-01-market.md)、[第 2 关](docs/specs/level-02-noticeboard.md)、[第 3 关](docs/specs/level-03-identities.md)
 - 美术与补写：[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-22 第三章 换马甲
+
+- 在 `d0d4361` 的人物美术改进上建立 `feat/level-three-new-identities`。按原稿场景 3-0 至 3-9 接续第二章余额，加入四位空白名字的新人及三种交易决定。重玩第三章保留上一章的进度。
+- 接纳或拒绝全体新人都能逐季观察。押金和查获率实验共用可复算的四季模型，记录开户冻结、守规退款和查获赔偿。完全查获时的最高点为 4 枚，查获率 50% 时移到 7 枚。
+- 新绘盛夏石台、刻牌河岸、木匣入口、陈伯守夜与初秋车队，补四位新人及草鞋、绣帕。孙二换装后保留老赵的面貌。新增少量对话和人物进退动作。守夜页让陈伯、手灯、石台和石板同处一个镜头。
+- 构建通过。20 项单元测试与 7 项 Edge 浏览器测试通过。逐帧查看桌面 1280×720 和手机 390×844 中前三章各 44 个交易及剧情画面，核对石台、人物和道具的比例、遮挡、落点及裁切。146 处本地文件链接和 12 张本章素材的哈希通过核对。
+- 下一阶段从稻田远处的车队接入第四章，先验收托管、验货和超时退款的基本流程。
 
 ## 2026-11-22 第二章人物辨识度
 

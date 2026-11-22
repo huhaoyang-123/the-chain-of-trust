@@ -194,14 +194,17 @@ const chapterTwo = page => page.locator('#chapter-two');
 const playerMarks = page => chapterTwo(page).getByRole('img', { name: /还没有记录|发货|发石头/ }).first();
 
 async function playNoticeTrades(page, moves) {
+  let balance;
   for (const [index, move] of moves.entries()) {
     await chapterTwo(page).locator('.notice-character').evaluate(image => image.decode());
     await next(page, new RegExp(`^${move}$`));
     await expect(chapterTwo(page).getByRole('status')).toContainText('双方各添了一格');
+    balance = await chapterTwo(page).locator('.notice-wallet').innerText();
     await chapterTwo(page).locator('.notice-parcel').evaluateAll(images => Promise.all(images.map(image => image.decode())));
     await next(page, index < 5 ? '下一位' : '听长老推演');
   }
   await next(page, '推演两个集市');
+  return balance;
 }
 
 async function finishComparison(page, expected) {
@@ -292,4 +295,132 @@ test('preserves a clean public record and reaches summer on a narrow screen', as
   await expect(scene(page)).toHaveText('第二章：公示牌');
   await page.locator('#chapter-two-navigation summary').click();
   await expect(page.locator('#chapter-two-navigation').getByRole('button', { name: '第 2 页，尚未到达' })).toBeDisabled();
+});
+
+const chapterThree = page => page.locator('#chapter-three');
+
+async function enterChapterThree(page) {
+  await enterChapterTwo(page);
+  const balance = await playNoticeTrades(page, Array(6).fill('发货'));
+  await finishComparison(page);
+  for (const name of ['不动它，悄悄离开', '等到天亮', '听听长老怎么说', '看看长老的新办法', '看看印纹怎样相接',
+    '翻看封印牌', '试着改一条', '收起刻刀', '现实对照', '回到夏初的集市']) await next(page, name);
+  await expect(page.locator('#chapter-three-navigation')).toBeHidden();
+  await next(page, '走进第三章');
+  await expect(scene(page)).toHaveText('第三章：换马甲');
+  await expect(page.locator('#chapter-three-navigation')).toBeVisible();
+  await chapterThree(page).locator('.notice-scenery').evaluate(image => image.decode());
+  await next(page, '去河边打水');
+  await expect(chapterThree(page)).toContainText('手背上有一块烧伤的疤');
+  await chapterThree(page).locator('.notice-scenery').evaluate(image => image.decode());
+  for (const name of ['看那块新木牌', '回到集市', '看看谁在石台前']) await next(page, name);
+  await expect(chapterThree(page).locator('.notice-wallet')).toHaveText(balance);
+}
+
+async function meetNewcomers(page, moves) {
+  const seen = new Set();
+  for (let round = 0; round < 4; round += 1) {
+    const portrait = chapterThree(page).locator('.notice-character');
+    const person = await portrait.getAttribute('data-character');
+    await portrait.evaluate(image => image.decode());
+    seen.add(person);
+    await expect(chapterThree(page).getByRole('complementary')).toContainText('空白');
+    const cash = await chapterThree(page).locator('.notice-wallet').innerText();
+    const move = moves[person] ?? '发货';
+    await next(page, new RegExp(`^${move}$`));
+    const result = chapterThree(page).getByRole('status');
+    if (move === '拒绝交易') {
+      await expect(result).toContainText('包裹没有打开');
+      await expect(chapterThree(page).locator('.notice-wallet')).toHaveText(cash);
+      await expect(chapterThree(page).getByRole('complementary')).toContainText('空白');
+    } else {
+      await expect(result).toContainText('这笔交易');
+      await chapterThree(page).locator('.notice-parcel').evaluateAll(images =>
+        Promise.all(images.map(image => image.decode())));
+    }
+    await next(page, round === 3 ? '试试怎样对待新人' : '下一位');
+  }
+  expect(seen).toEqual(new Set(['xiaoman', 'ayin', 'sun-er', 'new-hat']));
+}
+
+async function changeDeposit(page, amount) {
+  const range = chapterThree(page).getByRole('slider', { name: '开户押金' });
+  await range.press('Home');
+  for (let index = 0; index < amount; index += 1) await range.press('ArrowRight');
+  await expect(range).toHaveValue(String(amount));
+}
+
+test('plays identity reset, rejected newcomers and the two genuine deposit curves', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await enterChapterThree(page);
+  const thirdNav = page.locator('#chapter-three-navigation');
+  await thirdNav.locator('summary').click();
+  await expect(thirdNav.getByRole('button', { name: /尚未到达/ }).first()).toBeDisabled();
+  await thirdNav.locator('summary').click();
+  await meetNewcomers(page, { xiaoman: '拒绝交易', ayin: '发石头' });
+  await next(page, '一律拒绝新人');
+  for (let season = 1; season <= 4; season += 1) await next(page, '推进一季');
+  await expect(chapterThree(page).locator('.cold-quarter')).toHaveCount(4);
+  await expect(chapterThree(page).locator('.cold-quarter').last()).toContainText('新人被拒8');
+  await next(page, '去看看小满');
+  await expect(chapterThree(page)).toContainText('第二天，他开始站在台前');
+  await next(page, '再过几天');
+  await expect(chapterThree(page)).toContainText('第四天，石台空了');
+  await next(page, '去集市口找长老');
+  await chapterThree(page).locator('.notice-scenery').evaluate(image => image.decode());
+  await next(page, '试着定一笔押金');
+  await changeDeposit(page, 4);
+  await expect(chapterThree(page).locator('.deposit-stats')).toContainText('总财富964');
+  await chapterThree(page).getByText('看看木匣里的钱去了哪儿').click();
+  await expect(chapterThree(page)).toContainText('两笔都发货后取回 4 枚');
+  await next(page, '到夜里看看');
+  await expect(chapterThree(page)).toContainText('这盏灯，照不了整条街');
+  const nightScene = chapterThree(page).locator('[data-scene="watch-post"] > img');
+  await expect(nightScene).toHaveCount(1);
+  await expect(nightScene).toHaveAttribute('src', /\/level-three\/watch-post\.webp$/);
+  await nightScene.evaluate(image => image.decode());
+  await next(page, '试试漏查时的押金');
+  await changeDeposit(page, 6);
+  await expect(chapterThree(page)).toContainText('预期罚没 3 枚');
+  await changeDeposit(page, 7);
+  await expect(chapterThree(page).locator('.deposit-stats')).toContainText('总财富836');
+  await expect(chapterThree(page).locator('.deposit-note')).toContainText('没有进来');
+  await next(page, '以这档押金结算');
+  await expect(chapterThree(page)).toContainText('最高点在押金 7 枚');
+  await next(page, '读现实对照');
+  await expect(chapterThree(page)).toContainText('女巫攻击');
+  await next(page, '听镇口的车轮声');
+  await chapterThree(page).locator('.notice-scenery').evaluate(image => image.decode());
+  await next(page, '望向镇口');
+  await expect(chapterThree(page)).toContainText('镇口传来车轮声');
+  await thirdNav.locator('summary').click();
+  await thirdNav.getByRole('button', { name: /页，开户押金$/ }).click();
+  await expect(chapterThree(page).getByRole('slider')).toBeDisabled();
+  await expect(chapterThree(page).getByRole('slider')).toHaveValue('4');
+  expect(errors).toEqual([]);
+});
+
+test('supports trusting newcomers, low detection and chapter replay at mobile width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterChapterThree(page);
+  await meetNewcomers(page, {});
+  await next(page, '给所有新人机会');
+  await next(page, '看到第四季');
+  await expect(chapterThree(page).locator('.cold-quarter').last()).toContainText('换名行骗10');
+  for (const name of ['去看看小满', '再过几天', '去集市口找长老', '试着定一笔押金', '到夜里看看', '试试漏查时的押金']) {
+    await next(page, name);
+  }
+  await chapterThree(page).getByLabel('查获概率').selectOption('25');
+  await changeDeposit(page, 10);
+  await expect(chapterThree(page)).toContainText('预期罚没 2.5 枚');
+  const footer = await nav(page).boundingBox();
+  const body = await page.locator('#main').boundingBox();
+  expect(body.y + body.height).toBeLessThanOrEqual(footer.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await next(page, '以这档押金结算');
+  await expect(chapterThree(page)).toContainText('还拿得起押金的换名者');
+  for (const name of ['读现实对照', '听镇口的车轮声', '望向镇口', '重玩第三章']) await next(page, name);
+  await expect(scene(page)).toHaveText('第三章：换马甲');
+  await expect(page.locator('#chapter-two-navigation')).toBeVisible();
 });
