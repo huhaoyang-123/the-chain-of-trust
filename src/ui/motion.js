@@ -1,47 +1,44 @@
-import { SHIP } from '../simulation/trade.js';
+const entrance = {
+  stranger: { enter: 'translateX(22px)', pose: 'rotate(-2deg)' },
+  basket: { enter: 'translateX(27px)', pose: 'translateY(3px) rotate(-2deg)' },
+  cart: { enter: 'translateX(44px)', pose: 'translateX(-6px) rotate(-3deg)' },
+  fisher: { enter: 'translateX(14px)', pose: 'rotate(1.5deg)' },
+  healer: { enter: 'translateX(28px)', pose: 'translateY(-3px) rotate(1deg)' },
+};
 
-export function moveParcels(parcels) {
-  return parcels.map((parcel, index) => {
-    const direction = index === 0 ? 1 : -1;
-    return parcel.animate([
-      { transform: 'translateY(0) scale(1)' },
-      { transform: `translateX(${-direction * 12}px) translateY(3px) scale(1.08, .91)`, offset: .25 },
-      { transform: `translateX(${direction * 48}px) translateY(-18px) rotate(${direction * 7}deg)`, offset: .63 },
-      { transform: `translateX(${direction * 41}px) translateY(4px) rotate(${-direction * 4}deg) scale(1.1, .93)`, offset: .85 },
-      { transform: `translateX(${direction * 38}px)` },
-    ], { duration: 470 + index * 65, easing: 'ease-in-out', fill: 'forwards' });
+export function merchantArrival(merchant, id) {
+  const { enter, pose } = entrance[id];
+  return merchant.animate([
+    { transform: enter, opacity: 0 },
+    { transform: pose, opacity: 1, offset: .72 },
+    { transform: 'none', opacity: 1 },
+  ], { duration: 520, easing: 'ease-out' });
+}
+
+export function uncoverParcels(covers) {
+  return covers.map((cover, index) => {
+    const side = index === 0 ? -1 : 1;
+    return cover.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translateY(-11px) rotate(${side * 8}deg)`, opacity: 1, offset: .37 },
+      { transform: `translate(${side * 27}px, -25px) rotate(${side * 20}deg)`, opacity: 0 },
+    ], { duration: 465, easing: 'ease-in-out', fill: 'forwards' });
   });
 }
 
-export function reactToTrade(parcels, merchant, coins, payouts, move) {
-  const surprise = move !== SHIP;
-  const opening = parcels.map((parcel, index) => parcel.querySelector('.item').animate([
-    { transform: 'translateY(12px) scale(.65)', opacity: .5 },
-    { transform: 'translateY(-14px) scale(1.09)', opacity: 1, offset: .62 },
-    { transform: 'none', opacity: 1 },
-  ], { duration: 340, delay: index * 35, easing: 'ease-out' }));
-
-  const reaction = merchant.animate([
+export function merchantResponse(merchant, id, playerShipped) {
+  const turnsAway = id === 'stranger' || id === 'healer';
+  if (turnsAway) {
+    return merchant.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: 'rotate(2deg)', opacity: 1, offset: .29 },
+      { transform: 'translateX(6%) scaleX(-1)', opacity: .82, offset: .36 },
+      { transform: 'translateX(28%) scaleX(-1)', opacity: 0 },
+    ], { duration: 680, easing: 'ease-in-out', fill: 'forwards' });
+  }
+  return merchant.animate([
     { transform: 'none' },
-    { transform: surprise ? 'translateY(-12px) rotate(7deg) scale(1.03)' :
-      'translateY(5px) rotate(-3deg) scale(1.025, .975)', offset: .28 },
-    { transform: 'rotate(-2deg)', offset: .67 },
+    { transform: playerShipped ? 'translateX(-5px) rotate(-2deg)' : 'translateX(5px) rotate(1deg)', offset: .30 },
     { transform: 'none' },
-  ], { duration: 410, easing: 'ease-out' });
-
-  const glints = [...coins].map((coin, index) => {
-    const spread = (index - 1) * 32;
-    return coin.animate([
-      { transform: 'translateY(10px) scale(.65)', opacity: 0 },
-      { transform: `translate(${spread}px, -16px) rotate(${spread}deg)`, opacity: 1, offset: .45 },
-      { transform: `translate(${spread * 1.65}px, -50px) rotate(${spread * 2}deg) scale(.7)`, opacity: 0 },
-    ], { duration: 580, delay: 50 + index * 42, easing: 'ease-out' });
-  });
-  const balances = [...payouts].map((payout, index) => payout.animate([
-    { transform: 'translateY(14px) scale(.7)', opacity: 0 },
-    { transform: 'translateY(-7px) scale(1.1)', opacity: 1, offset: .34 },
-    { transform: 'translateY(-19px) scale(1)', opacity: 1, offset: .74 },
-    { transform: 'translateY(-28px) scale(.95)', opacity: 0 },
-  ], { duration: 760, delay: 80 + index * 45, easing: 'ease-out' }));
-  return [...opening, reaction, ...glints, ...balances];
+  ], { duration: 390, easing: 'ease-in-out' });
 }

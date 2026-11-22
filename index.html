@@ -3,103 +3,121 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f8f4e9">
-    <meta name="description" content="在河畔集市亲手完成一笔交易，看看信任如何改变结果。">
+    <meta name="theme-color" content="#232d2b">
+    <meta name="description" content="晨雾未散的集市里，五笔交易，一场关于信任的推演。">
     <title>信任链 · 陌生人的集市</title>
   </head>
   <body>
-    <header class="masthead">
-      <div class="frame masthead-inner">
-        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>信任链</span>
-        <span class="chapter">第 1 关 <span aria-hidden="true">/</span> 交易试局</span>
-        <button type="button" class="reset control" id="reset">↻ <span>重置试局</span></button>
-      </div>
-    </header>
-    <main class="frame">
-      <header class="introduction">
-        <h1>陌生人的集市</h1>
-        <p>在河畔集市遇见老周。选好要装进包裹的东西，两人同时开包。</p>
+    <div class="shell">
+      <header class="masthead">
+        <span class="brand">信任链</span>
+        <span class="chapter">第一关 · 陌生人的集市</span>
+        <button class="text-button" id="reset" type="button" hidden>重开本关</button>
       </header>
-      <div class="game-layout">
-        <section class="play-area" aria-label="集市交易">
-          <div class="stage" id="stage" data-phase="ready">
-            <div class="place"><span class="place-dot" aria-hidden="true"></span> 河畔集市</div>
-            <div class="dialogue" aria-hidden="true">
-              <span class="speaker">老周</span>
-              <span id="dialogue">客官，咱们一起开包吧。</span>
-            </div>
-            <div class="merchant-wrap" aria-hidden="true">
-              <div class="merchant-shadow"></div>
-              <img id="merchant" class="merchant" src="/assets/merchant-zhou.webp" alt="">
-            </div>
-            <div class="counter" aria-hidden="true"></div>
-            <div class="parcels" aria-hidden="true">
-              <div class="parcel-slot">
-                <div class="parcel" id="player-parcel" data-item="closed"><div class="item"></div></div>
-                <span class="parcel-label">你的包裹</span>
+
+      <main id="main">
+        <div id="theatre">
+          <div class="stage" id="stage" data-scene="cover">
+            <div class="art-plane">
+              <img id="scene-bg" class="scenery" src="/assets/level-one/dawn.webp" alt="">
+            <div class="cast" id="cast" hidden aria-hidden="true">
+              <img id="player" class="actor player" src="/assets/level-one/player.webp" alt="">
+              <img id="merchant" class="actor merchant" src="/assets/level-one/stranger.webp" alt="">
+              <div class="parcel parcel-left" id="player-parcel">
+                <img class="covering" src="/assets/level-one/bundle.webp" alt="">
+                <img class="reveal" src="/assets/level-one/bundle.webp" alt="" hidden>
               </div>
-              <div class="parcel-slot">
-                <div class="parcel" id="zhou-parcel" data-item="closed"><div class="item"></div></div>
-                <span class="parcel-label">老周的包裹</span>
+              <div class="parcel parcel-right" id="merchant-parcel">
+                <img class="covering" src="/assets/level-one/bundle.webp" alt="">
+                <img class="reveal" src="/assets/level-one/bundle.webp" alt="" hidden>
               </div>
             </div>
-            <div class="coins" id="coins" aria-hidden="true">
-              <i></i><i></i><i></i>
             </div>
-            <div class="payout-floats" aria-hidden="true"><span></span><span></span></div>
-            <button class="control skip" type="button" id="skip" hidden>跳过动画</button>
-          </div>
-          <div class="choice-strip" id="choices">
-            <div class="choice-intro"><strong>你的包裹</strong><span>选一种东西放进去</span></div>
-            <div class="choice-buttons">
-              <button class="choice choice-ship" id="ship" type="button">
-                <span class="choice-icon" aria-hidden="true"><i class="icon-goods"></i></span>
-                <span>发货</span>
-              </button>
-              <button class="choice choice-stone" id="stone" type="button">
-                <span class="choice-icon" aria-hidden="true"><i class="icon-stone"></i></span>
-                <span>发石头</span>
-              </button>
+            <div class="stage-shade" aria-hidden="true"></div>
+            <div class="cover-title" id="cover-title">
+              <h1>陌生人的集市</h1>
+              <button class="choice" id="start" type="button">开始游戏 <span aria-hidden="true">→</span></button>
             </div>
           </div>
-          <div class="choice-strip" id="replay" hidden>
-            <div class="choice-intro"><strong>交易完成</strong><span>重来可试试另一个选择</span></div>
-            <button type="button" class="choice choice-ship play-again" id="play-again">再试一笔 <span aria-hidden="true">↻</span></button>
+
+          <section class="story-strip" id="story-strip" aria-labelledby="scene-title" hidden>
+            <div class="story-meta">
+              <h2 id="scene-title" tabindex="-1"></h2>
+              <div class="wallet" id="wallet" hidden>
+                <img src="/assets/level-one/coin.webp" alt=""><span id="player-wallet">10</span><span>铜币</span>
+              </div>
+            </div>
+            <div id="narration">
+              <p id="story"></p>
+              <p class="speech" id="speech" hidden></p>
+            </div>
+            <p class="trade-result" id="trade-result" role="status" aria-atomic="true" hidden></p>
+            <div class="actions">
+              <span class="action-prompt" id="action-prompt" hidden>你把什么放上石台？</span>
+              <div class="options" id="choices" hidden>
+                <button class="choice" id="ship" type="button"><img src="/assets/level-one/bundle.webp" alt="">发货</button>
+                <button class="choice" id="stone" type="button"><img src="/assets/level-one/stone.webp" alt="">发石头</button>
+              </div>
+              <button class="choice subtle" id="skip" type="button" hidden>跳过动画</button>
+              <button class="choice continue" id="next" type="button" hidden></button>
+            </div>
+          </section>
+        </div>
+
+        <section class="observatory paper" id="observatory" aria-labelledby="market-title" hidden>
+          <header class="market-heading">
+            <div>
+              <p class="section-label">陌生人的集市</p>
+              <h2 id="market-title" tabindex="-1">看演化</h2>
+              <p>12 名商人 · 每季度两轮 · 共六季度</p>
+            </div>
+            <div class="market-actions">
+              <button class="choice" id="step-season" type="button">下一季度</button>
+              <button class="choice" id="run-seasons" type="button">运行至第六季</button>
+              <button class="text-button ink-button" id="reset-market" type="button" disabled>重置推演</button>
+            </div>
+          </header>
+          <p class="market-note">每轮随机配对，每季结束后，商人有机会效仿当季赚得比自己多的人。图表记录这 12 人的模拟结果。你的五笔交易另记。</p>
+          <div class="kpis" id="kpis" role="status" aria-atomic="true">
+            <div><span>目前进度</span><strong id="quarter-value">0 / 6</strong></div>
+            <div><span>本季发货率</span><strong id="rate-value">—</strong></div>
+            <div><span>本季净收益</span><strong id="income-value">—</strong></div>
+            <div><span>市场总财富</span><strong id="wealth-value">120</strong><small> 铜币</small></div>
+          </div>
+          <div class="chart-grid">
+            <figure><figcaption>发货率 <small>发货动作占双方全部动作的比例</small></figcaption><ol class="chart chart-rate" id="rate-chart" aria-label="各季度发货率"></ol></figure>
+            <figure><figcaption>市场总财富 <small>累计钱包余额 · 从 0 铜币起绘制</small></figcaption><ol class="chart chart-wealth" id="wealth-chart" aria-label="各季度累计总财富"></ol></figure>
+          </div>
+          <figure class="strategy-figure">
+            <figcaption>各种策略人数 <small>季末模仿之后</small></figcaption>
+            <ul class="strategy-legend" id="strategy-legend"></ul>
+            <div id="strategy-history" class="strategy-history"></div>
+          </figure>
+          <details class="season-data">
+            <summary>查看各季账目</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="各季度市场账目">
+              <table>
+                <thead><tr><th scope="col">季度</th><th scope="col">发货率</th><th scope="col">净收益</th><th scope="col">总财富</th><th scope="col">发货</th><th scope="col">石头</th><th scope="col">以牙还牙</th><th scope="col">记仇</th></tr></thead>
+                <tbody id="season-rows"></tbody>
+              </table>
+            </div>
+          </details>
+          <div class="market-end">
+            <p id="market-end-note">观察完六季后，继续读这一关的现实对照。</p>
+            <button class="choice continue" id="lesson-next" type="button" hidden>现实对照 →</button>
           </div>
         </section>
-        <aside class="trade-note" aria-label="钱袋与交易记录">
-          <div class="notepad">
-            <div class="note-head"><span aria-hidden="true"></span><h2>集市账页</h2></div>
-            <div class="balances">
-              <div class="balance balance-player">
-                <span>你的钱袋</span>
-                <strong><span class="coin" aria-hidden="true"></span><span id="player-wallet">10</span><small>铜币</small></strong>
-              </div>
-              <div class="balance balance-zhou">
-                <span>老周的钱袋</span>
-                <strong><span class="coin" aria-hidden="true"></span><span id="zhou-wallet">10</span><small>铜币</small></strong>
-              </div>
-            </div>
-            <div class="receipt" role="status" aria-atomic="true" id="receipt">
-              <p class="receipt-title" id="result-title">等待交易</p>
-              <p id="result-body">开包后，这里会记下双方的选择和收益。</p>
-            </div>
-          </div>
-          <details class="rules" open>
-            <summary>本次交易怎么算</summary>
-            <table>
-              <thead><tr><th scope="col">你 / 老周</th><th scope="col">发货</th><th scope="col">石头</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">发货</th><td data-pair="ship-ship">+2 / +2</td><td data-pair="ship-stone">−1 / +3</td></tr>
-                <tr><th scope="row">石头</th><td data-pair="stone-ship">+3 / −1</td><td data-pair="stone-stone">0 / 0</td></tr>
-              </tbody>
-            </table>
-            <p>先写你的收益，再写老周的收益。</p>
-          </details>
-        </aside>
-      </div>
-    </main>
-    <footer class="frame footer">信任链 · 区块链课堂小游戏</footer>
+
+        <section class="lesson paper" id="lesson" aria-labelledby="lesson-title" hidden>
+          <p class="section-label">第一关 · 现实对照</p>
+          <h2 id="lesson-title" tabindex="-1">为什么交易需要信任？</h2>
+          <p id="lesson-result"></p>
+          <p>从单笔交易看，无论对方怎么选，给石头都能让自己多赚 1 枚铜币；但双方都发货时，两人合计赚 4 枚，双方都给石头时合计为 0。</p>
+          <p>现实中，银行和支付平台可以充当可信第三方。《比特币白皮书》提出的问题是，陌生人能否在没有这种中介的情况下完成可信的交易？</p>
+          <button class="choice continue" id="to-coda" type="button">回到集市 →</button>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/app/main.js"></script>
   </body>
 </html>

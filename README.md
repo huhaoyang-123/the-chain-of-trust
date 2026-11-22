@@ -2,9 +2,9 @@
 
 《信任链》是区块链课程的叙事互动游戏项目。玩家从集市中的交易者逐步成为规则制定者，体验交易、公开记录、身份成本、合约和共识之间的关系。体验结构受 Nicky Case 的 [The Evolution of Trust](https://ncase.me/trust/) 启发。
 
-**当前可玩：第 1 关的老周交易试局。** 选择发货或发石头，开包后查看双方收益和钱袋，再重置尝试另一个选择。T1–T3 覆盖前两关开发规格、交易与季度模拟核心、浏览器单回合原型。第 1 关完整剧情与市场界面由 T4 接续，第 2 关公示牌与封印演示由 T5 接续。见 [progress.md](progress.md)。
+**当前可玩：完整第 1 关《陌生人的集市》。** 从原稿序章出发，与五位陌生人完成交易，再观察 12 名商人每季度两轮、共六季度的模拟。最后读现实对照，回到傍晚立起空白木牌的集市。第 2 关公示牌与封印演示由 T5 接续。见 [progress.md](progress.md)。
 
-## 运行交易试局
+## 运行第 1 关
 
 使用 Node.js 22.12+（22 系列）或 24+。本轮实测 Node.js 26.2.0 和 Microsoft Edge。
 
@@ -36,7 +36,7 @@ npm run test:browser
 - 原作官方仓库为 [ncase/trust](https://github.com/ncase/trust)，本轮固定研究提交 `6ec45d73befdb922bd40654dd1c1c903a953562f`，默认分支为 `gh-pages`。
 - 收益结算和基础策略可优先提取、改造；原作的逐步互动、演化展示和参数对照方式值得沿用。
 - 原作是原生 JavaScript、HTML/CSS 与旧版 PixiJS 等库组成的静态应用。模拟与动画仍有耦合，不能整包改名后直接作为本项目引擎。
-- 模型用原生 JavaScript，界面用 DOM/CSS 和 Web Animations API，Vite 负责开发预览与构建。动作采用原作的俏皮节奏，河畔集市、老周、包裹和铜钱采用本项目的新设计。见 [实现决定](docs/decisions/0002-t1-t3-prototype.md)。
+- 模型用原生 JavaScript，界面用 DOM/CSS 和 Web Animations API，Vite 负责开发预览与构建。第 1 关使用新绘制的晨雾石台、人物、货物和傍晚木牌。见 [素材台账](public/assets/README.md)。
 - 上游主许可为 CC0，第三方资源各有条款。本项目素材及开发工具来源见 [第三方来源记录](THIRD_PARTY_NOTICES.md)。
 
 ## 文件结构
