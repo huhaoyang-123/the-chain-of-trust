@@ -4,7 +4,7 @@ import { PLAYER_ID, classroomMarket } from '../content/prototype.js';
 import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
-import { initialMetrics, marketReflection, renderObservatory } from '../ui/observatory.js';
+import { initialMetrics, marketReflection, predictionFeedback, renderObservatory, renderPredictionOptions } from '../ui/observatory.js';
 
 const $ = id => document.getElementById(id);
 const root = import.meta.env.BASE_URL;
@@ -21,6 +21,7 @@ let at = 0;
 let story;
 let market;
 let records;
+let prediction = null;
 let action = null;
 let animations = [];
 
@@ -37,17 +38,20 @@ function stopMotion() {
 function focus(id) {
   const element = $(id);
   element.focus({ preventScroll: true });
-  if (element.getBoundingClientRect().bottom > window.innerHeight) {
+  const { top, bottom } = element.getBoundingClientRect();
+  if (top < 0 || bottom > window.innerHeight) {
     element.scrollIntoView({ block: 'nearest' });
   }
 }
 
 function setPage(to) {
   phase = to;
-  visible('theatre', to !== 'market' && to !== 'lesson');
+  visible('theatre', !['prediction', 'market', 'lesson'].includes(to));
+  visible('market-prediction', to === 'prediction');
   visible('observatory', to === 'market');
   visible('lesson', to === 'lesson');
-  visible('reset', to !== 'cover');
+  visible('masthead', to !== 'cover');
+  visible('trade-rules', to === 'prologue');
   window.scrollTo(0, 0);
 }
 
@@ -81,6 +85,7 @@ function reset() {
   story = createMarket(storyMarket);
   market = null;
   records = null;
+  prediction = null;
   setPage('cover');
   showStage('cover');
   focus('start');
@@ -89,12 +94,12 @@ function reset() {
 function showPrologue() {
   setPage('prologue');
   showStage('prologue');
-  tell('序章', PROLOGUE);
+  tell('第一章：陌生人的集市', PROLOGUE);
   visible('trade-result', false);
   visible('wallet', false);
   actions({ next: '走到石台 →' });
   if (!reduce.matches && typeof $('story').animate === 'function') {
-    animations = [$('story').animate([
+    animations = [$('narration').animate([
       { opacity: 0, transform: 'translateY(4px)' },
       { opacity: 1, transform: 'none' },
     ], { duration: 310, easing: 'ease-out' })];
@@ -182,25 +187,42 @@ function showClosingMarket() {
 function resetMarket() {
   market = createMarket(classroomMarket);
   records = [initialMetrics(market)];
-  renderObservatory(records);
 }
 
-function startMarket() {
-  setPage('market');
+function showPrediction() {
   resetMarket();
+  setPage('prediction');
+  renderPredictionOptions(records[0].counts);
+  focus('prediction-title');
+}
+
+function renderMarket() {
+  renderObservatory(records);
+  const feedback = predictionFeedback(records.at(-1), prediction);
+  text('prediction-heading', feedback.heading);
+  text('prediction-result', feedback.copy);
+}
+
+function startMarket(event) {
+  event.preventDefault();
+  if (phase !== 'prediction') return;
+  const selected = new FormData(event.currentTarget).get('strategy');
+  if (!selected || !Object.hasOwn(records[0].counts, selected)) return;
+  prediction = selected;
+  setPage('market');
+  renderMarket();
   focus('market-title');
 }
 
-function runTo(target) {
+function runTo(target = (market?.quarter ?? 0) + 1) {
   if (phase !== 'market') return;
   while (market.quarter < Math.min(target, SEASONS)) {
     const { market: next, metrics } = advanceQuarter(market);
     market = next;
     records.push(metrics);
   }
-  renderObservatory(records);
-  // The run controls become disabled on completion, so keep keyboard focus on an active control.
-  if (market.quarter === SEASONS) focus('lesson-next');
+  renderMarket();
+  if (market.quarter === SEASONS) focus('prediction-feedback');
 }
 
 function finish() {
@@ -228,7 +250,7 @@ function advance() {
       if (at + 1 < encounters.length) { at += 1; showEncounter(); }
       else showClosingMarket();
       break;
-    case 'market-intro': startMarket(); break;
+    case 'market-intro': showPrediction(); break;
     case 'coda': reset(); break;
   }
 }
@@ -239,11 +261,13 @@ $('reset').addEventListener('click', reset);
 $('ship').addEventListener('click', () => choose(SHIP));
 $('stone').addEventListener('click', () => choose(STONE));
 $('skip').addEventListener('click', () => showResult(action, false));
-$('step-season').addEventListener('click', () => runTo(market.quarter + 1));
+$('prediction-form').addEventListener('submit', startMarket);
+$('step-season').addEventListener('click', () => runTo());
 $('run-seasons').addEventListener('click', () => runTo(SEASONS));
 $('reset-market').addEventListener('click', () => {
   if (phase !== 'market') return;
   resetMarket();
+  renderMarket();
   focus('step-season');
 });
 $('lesson-next').addEventListener('click', finish);

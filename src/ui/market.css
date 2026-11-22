@@ -22,6 +22,7 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
   outline-offset: 4px;
 }
 .shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto 30px; }
+.masthead[hidden] + main { padding-top: clamp(12px, 4vh, 36px); }
 .masthead { min-height: 57px; display: flex; align-items: center; gap: 20px; color: #ded9c9; }
 .brand { font: 700 22px var(--serif); letter-spacing: .16em; }
 .chapter { font-size: 12px; color: #c6c9bd; border-left: 1px solid #738078; padding-left: 20px; }
@@ -45,8 +46,10 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .stage-shade { pointer-events: none; box-shadow: inset 0 0 75px #1a24257d; }
 .stage[data-scene="cover"] .stage-shade { background: linear-gradient(90deg,#172523ed,#2432317a 53%,#15242609); }
 .cover-title { position: absolute; top: 50%; left: 8%; transform: translateY(-50%); color: #f1e9d4; }
-.cover-title h1 { margin: 0 0 26px; font: 700 clamp(38px, 7.4vw, 92px)/1.06 var(--serif); letter-spacing: .06em; }
+.cover-title h1 { margin: 0; font: 700 clamp(50px, 9vw, 110px)/1.06 var(--serif); letter-spacing: .13em; }
+.cover-title p { margin: 10px 0 28px; font: 400 clamp(17px, 2.2vw, 27px)/1.35 Georgia, serif; letter-spacing: .05em; }
 .cover-title .choice { min-width: 146px; }
+.cover-title .choice:focus-visible { outline-color: #f1e9d4; }
 
 .actor { position: absolute; bottom: 22%; height: 59%; width: 28%; object-fit: contain; object-position: bottom center; transform-origin: center bottom; }
 .player { left: 5.5%; }
@@ -65,6 +68,7 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .wallet img { width: 21px; height: 21px; object-fit: contain; }
 #player-wallet { font-size: 18px; color: var(--ink); font-weight: 750; }
 #narration p { max-width: 55em; margin: 7px 0 0; font: 500 clamp(16px,1.55vw,19px)/1.72 var(--serif); }
+#narration .trade-rules { max-width: 76em; border-left: 2px solid #8c9383; margin-top: 13px; padding-left: 11px; font: 400 14px/1.75 var(--sans); }
 #narration .speech { color: #4e5650; font-size: 16px; }
 .trade-result { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #b8b2a0; font-size: 13px; line-height: 1.6; }
 .actions { margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -99,6 +103,26 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .market-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .ink-button { color:var(--ink); margin-left:0; }
 .market-note { margin:15px 0; max-width:64em; }
+#prediction-form fieldset { min-width: 0; margin: 20px 0 18px; padding: 0; border: 0; }
+#prediction-form legend { padding: 0; font: 700 22px/1.3 var(--serif); }
+#prediction-criterion { margin: 6px 0 13px; font-size: 14px; color: var(--muted); }
+.prediction-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.prediction-options label {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center; gap: 6px 8px; padding: 12px;
+  border: 1px solid #a4a295; background: #eee7d6; cursor: pointer;
+}
+.prediction-options label:hover { background: #f4eddb; }
+.prediction-options label:has(input:checked) { border-color: #526b5d; box-shadow: inset 0 0 0 1px #526b5d; background: #f4eddb; }
+.prediction-options input { margin: 0; accent-color: #526b5d; }
+.prediction-options input:focus-visible { outline: 2px solid #526b5d; outline-offset: 3px; }
+.prediction-options strong { font-size: 15px; }
+.prediction-count { font-size: 12px; white-space: nowrap; color: var(--muted); }
+.prediction-rule { grid-column: 2 / -1; font-size: 14px; line-height: 1.6; }
+.prediction-note { background: #eee7d6; border-left: 2px solid #647169; margin: 15px 0; padding: 9px 12px; }
+.prediction-note h3 { margin: 0 0 4px; font-size: 14px; }
+.prediction-note p { margin: 0; font-size: 13px; line-height: 1.6; }
+:where(h2, .prediction-note)[tabindex="-1"]:focus { outline: none; }
 .kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-block:1px solid #aca795; gap:8px; }
 .kpis div { padding:11px 9px; }
 .kpis span { display:block; color:var(--muted); font-size:12px; }
@@ -122,7 +146,7 @@ figcaption small { margin-left:7px; font-weight:400; }
 [data-strategy="always-stone"] { --mark:#dbc4ae; --mark-ink:#5a4234; }
 [data-strategy="reciprocate"] { --mark:#d1d6df; --mark-ink:#344956; }
 [data-strategy="grudge"] { --mark:#ded6bd; --mark-ink:#544b36; }
-.strategy-strip span, .strategy-legend span { min-width:19px; padding:3px; text-align:center; color:var(--mark-ink); background:var(--mark); border:1px solid #898875; font-size:11px; font-weight:650; }
+.strategy-strip span, .strategy-legend span, .strategy-mark { min-width:19px; padding:3px; text-align:center; color:var(--mark-ink); background:var(--mark); border:1px solid #898875; font-size:11px; font-weight:650; }
 .strategy-history { display:grid; grid-template-columns:1fr 1fr; gap:5px 20px; font-size:12px; }
 .strategy-history>div { display:grid; grid-template-columns:46px minmax(0,1fr); align-items:center; gap:4px; }
 .strategy-strip { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:2px; }
@@ -144,14 +168,18 @@ th:first-child { text-align:left; }
   .chapter { padding-left:9px; font-size:10px; }
   .text-button { font-size:12px; white-space:nowrap; }
   .stage, .stage[data-scene="cover"] { height:auto; aspect-ratio:16/9; min-height:0; }
+  .stage[data-scene="cover"] { min-height: 226px; }
+  .stage[data-scene="cover"] .art-plane { height: 100%; }
   .art-plane { top:0; transform:none !important; }
   .cover-title { left:6%; }
-  .cover-title h1 { font-size:clamp(32px,8vw,54px); margin-bottom:14px; }
+  .cover-title h1 { font-size:clamp(37px,9vw,62px); }
+  .cover-title p { margin: 5px 0 15px; }
   .cover-title .choice { min-width:115px; }
   .story-strip { padding:13px; }
   .actions { gap:8px; }
   .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .chart-grid, .strategy-history { grid-template-columns:1fr; gap:13px; }
+  .chart-grid, .strategy-history, .prediction-options { grid-template-columns:1fr; gap:13px; }
+  .prediction-options { gap: 8px; }
   .strategy-history { gap:5px; }
   .strategy-strip span { min-width:0; padding:3px 0; }
   .market-end { align-items:flex-start; flex-wrap:wrap; }
