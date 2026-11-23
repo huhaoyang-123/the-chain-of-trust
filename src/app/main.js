@@ -1,8 +1,10 @@
 import '../ui/market.css';
 import '../ui/noticeboard.css';
 import '../ui/identities.css';
+import '../ui/cabinet.css';
 import { createChapterTwo } from './chapter-two.js';
 import { createChapterThree } from './chapter-three.js';
+import { createChapterFour } from './chapter-four.js';
 import {
   coda, dispersal, dispersalNote, elderClosing, elderOpening, prologue, reality,
   seasonNotes, SEASONS, selectEncounters, tradeRules, tradeStory, walletNote,
@@ -29,6 +31,7 @@ const chapterMenu = [
   { title: '第一章：陌生人的集市', menu: 'chapter-navigation', list: 'page-links', position: 'page-position' },
   { title: '第二章：公示牌', menu: 'chapter-two-navigation', list: 'chapter-two-links', position: 'chapter-two-position' },
   { title: '第三章：换马甲', menu: 'chapter-three-navigation', list: 'chapter-three-links', position: 'chapter-three-position' },
+  { title: '第四章：自动铁柜', menu: 'chapter-four-navigation', list: 'chapter-four-links', position: 'chapter-four-position' },
 ];
 
 let pages;
@@ -45,6 +48,8 @@ let chapterTwo;
 let chapterTwoStart;
 let chapterThree;
 let chapterThreeStart;
+let chapterFour;
+let chapterFourStart;
 let pendingReveal = null;
 let animations = [];
 
@@ -107,7 +112,7 @@ function makeNavigation() {
     return button;
   });
   const items = navButtons.map(button => button.parentElement);
-  const starts = [0, chapterTwoStart, chapterThreeStart, pages.length];
+  const starts = [0, chapterTwoStart, chapterThreeStart, chapterFourStart, pages.length];
   chapterMenu.forEach(({ list }, index) => {
     const section = items.slice(starts[index], starts[index + 1]);
     $(list).replaceChildren(...section);
@@ -118,7 +123,7 @@ function makeNavigation() {
 function renderNavigation() {
   visible('page-nav', furthest > 0);
   const page = pages[pageIndex];
-  const starts = [0, chapterTwoStart, chapterThreeStart];
+  const starts = [0, chapterTwoStart, chapterThreeStart, chapterFourStart];
   chapterMenu.forEach(({ menu, position }, index) => {
     visible(menu, furthest >= starts[index]);
     text(position, (page.chapter ?? 1) === index + 1 ? page.caption ?? page.shortLabel : '');
@@ -259,13 +264,15 @@ function renderPage(withMotion) {
   visible('lesson', page.kind === 'lesson');
   visible('chapter-two', chapter === 2);
   visible('chapter-three', chapter === 3);
+  visible('chapter-four', chapter === 4);
   visible('masthead', page.kind !== 'cover');
   text('chapter-heading', chapterMenu[chapter - 1].title);
   renderNavigation();
   $('main').scrollTop = 0;
   window.scrollTo(0, 0);
   if (chapter !== 1) {
-    (chapter === 2 ? chapterTwo : chapterThree).render(page, pageIndex < furthest);
+    const controller = [chapterTwo, chapterThree, chapterFour][chapter - 2];
+    controller.render(page, pageIndex < furthest);
     return;
   }
   if (page.kind === 'prediction') {
@@ -383,12 +390,35 @@ function prepareChapterThree() {
     restart: restartChapterThree, focus, balanceFromChapterTwo: () => chapterTwo.balance,
   });
   pages = [...pages.slice(0, chapterThreeStart), ...chapterThree.pages];
+  chapterFourStart = pages.length;
+  prepareChapterFour();
+}
+
+function prepareChapterFour() {
+  chapterFour = createChapterFour({
+    root: $('chapter-four'), advance: () => advance(), rewind: rewindChapterFour,
+    restart: restartChapterFour, focus,
+  });
+  pages = [...pages.slice(0, chapterFourStart), ...chapterFour.pages];
+}
+
+function rewindChapterFour(index) {
+  furthest = chapterFourStart + index;
+  $('chapter-four-navigation').open = false;
+  goTo(furthest);
+}
+
+function restartChapterFour() {
+  prepareChapterFour();
+  makeNavigation();
+  rewindChapterFour(0);
 }
 
 function restartChapterThree() {
   prepareChapterThree();
   furthest = chapterThreeStart;
   $('chapter-three-navigation').open = false;
+  $('chapter-four-navigation').open = false;
   makeNavigation();
   goTo(chapterThreeStart);
 }
@@ -398,6 +428,7 @@ function restartChapterTwo() {
   furthest = chapterTwoStart;
   $('chapter-two-navigation').open = false;
   $('chapter-three-navigation').open = false;
+  $('chapter-four-navigation').open = false;
   makeNavigation();
   goTo(chapterTwoStart);
 }
@@ -424,7 +455,8 @@ function reset() {
 $('start').addEventListener('click', () => advance());
 $('next').addEventListener('click', () => advance());
 $('reset').addEventListener('click', () => {
-  if (pages[pageIndex].chapter === 3) restartChapterThree();
+  if (pages[pageIndex].chapter === 4) restartChapterFour();
+  else if (pages[pageIndex].chapter === 3) restartChapterThree();
   else if (pages[pageIndex].chapter === 2) restartChapterTwo();
   else reset();
 });

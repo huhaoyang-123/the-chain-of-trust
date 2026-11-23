@@ -75,6 +75,21 @@
 | [straw-shoes.webp](level-three/straw-shoes.webp) | 一双新编草鞋，鞋底紧密，放在一小折包布上。 | `b499025db6ceeacad97328cc7647067d09404d4e2c682a9b27dc97943447b197` |
 | [embroidery.webp](level-three/embroidery.webp) | 未漂白的绣帕，一角是半开的栀子。 | `d9f40c24c38ee2ec95a2913763e4c01daf448e5b6b418c3a20f8970df4449cab` |
 
+## 第四章素材
+
+使用内置图像生成，参考第三章秋景与守夜画面、第二章月下账桌以及长老人设。游戏用 WebP。人物、车轮、石台和路面由同一机位绘制。布商的三张图共用同一人物造型。
+
+| 文件 | 创作提示 | SHA-256 |
+| --- | --- | --- |
+| [convoy.webp](level-four/convoy.webp) | 入秋傍晚，同一河镇的石路通向稻田。中年男布商戴靛青布冠、着绸袍、留短须，俯身收拢满载绸缎的手车油布。 | `7402665f348c0b94dc26d83524e2cad525c73bee01f74cba7f3d75d9c8ac770c` |
+| [shadow.webp](level-four/shadow.webp) | 酒棚暗处，一只旧袖口下的手悬在几枚铜币和一碗没喝的茶旁。 | `7520e4628240f478f9992fec8d0138317e76f7e33ec79041805800778a5ad0f6` |
+| [forge.webp](level-four/forge.webp) | 延续长老旧衣与脸，夜里把一只手搁在冷铁砧上，炉火已灭。 | `2a3b54faea00d04fb06fa53a1ffb3c4581303722975fd6a6b854ec9893fefcbf` |
+| [cabinet.webp](level-four/cabinet.webp) | 晨光下的石板镇口，低石座上一只暗铁双门柜，铆钉和门环保留锻打痕。 | `3727a2a9dc797975e2505929ad9053ffe84778c6a9d3c18b899f46bd91b68267` |
+| [shirker.webp](level-four/shirker.webp) | 穿旧赭色坎肩的磨洋工叼草根蹲在矮石阶，远处门口有人等。 | `38741ad85088fdd2281f146421063fae706d329c87570797122238e787d18fbc` |
+| [returned-silk.webp](level-four/returned-silk.webp) | 同一布商在铁柜旁裹回绸缎，画出他握布的手和着地的车轮，铁柜在车后。 | `af00e99ffb2c85347f0cfac5b4fe24b4b4309e3ce158fbeca9c2065d6e79eb73` |
+| [empty-cart.webp](level-four/empty-cart.webp) | 同一布商低头看空车，一只手收进怀里，车边是空石台。 | `3c47785453159eb3d977916967590b45c09ae6e5b270e35b09f89da3a02854de` |
+| [tea.webp](level-four/tea.webp) | 月下公示牌旁，木桌上冒热气的灰茶杯、沉钱袋和搁在布上的笔。 | `2514463b72cc921b7b9a8fe6a9d637d13522f3984ce9dc24b67bc36cecdcb2a3` |
+
 ## T3 历史试局素材
 
 两张图片于 2026-11-21 使用内置图像生成制作，源 PNG 保留，游戏文件按比例缩小并编码为 WebP。人物透明通道保留。两张图由本项目首次用于 T3。

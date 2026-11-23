@@ -259,7 +259,7 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
       case 'autumn':
         frame({
           title: '镇口的车轮声', lines: autumn.slice(2), backdrop: 'autumn',
-          controls: [button('重玩第三章', restart)],
+          controls: [next('走进第四章 →'), button('重玩第三章', restart)],
         });
         break;
       default: frame({ ...current, controls: [next(current.next)] });
