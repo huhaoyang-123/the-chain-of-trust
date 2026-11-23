@@ -2,9 +2,12 @@ import '../ui/market.css';
 import '../ui/noticeboard.css';
 import '../ui/identities.css';
 import '../ui/cabinet.css';
+import '../ui/finale.css';
 import { createChapterTwo } from './chapter-two.js';
 import { createChapterThree } from './chapter-three.js';
 import { createChapterFour } from './chapter-four.js';
+import { createChapterFive } from './chapter-five.js';
+import { createSandbox } from './sandbox.js';
 import {
   coda, dispersal, dispersalNote, elderClosing, elderOpening, prologue, reality,
   seasonNotes, SEASONS, selectEncounters, tradeRules, tradeStory, walletNote,
@@ -32,6 +35,8 @@ const chapterMenu = [
   { title: '第二章：公示牌', menu: 'chapter-two-navigation', list: 'chapter-two-links', position: 'chapter-two-position' },
   { title: '第三章：换马甲', menu: 'chapter-three-navigation', list: 'chapter-three-links', position: 'chapter-three-position' },
   { title: '第四章：自动铁柜', menu: 'chapter-four-navigation', list: 'chapter-four-links', position: 'chapter-four-position' },
+  { title: '第五章：谁来记账', menu: 'chapter-five-navigation', list: 'chapter-five-links', position: 'chapter-five-position' },
+  { title: '终章：沙盒', menu: 'chapter-finale-navigation', list: 'chapter-finale-links', position: 'chapter-finale-position' },
 ];
 
 let pages;
@@ -50,6 +55,10 @@ let chapterThree;
 let chapterThreeStart;
 let chapterFour;
 let chapterFourStart;
+let chapterFive;
+let chapterFiveStart;
+let sandbox;
+let sandboxStart;
 let pendingReveal = null;
 let animations = [];
 
@@ -112,7 +121,7 @@ function makeNavigation() {
     return button;
   });
   const items = navButtons.map(button => button.parentElement);
-  const starts = [0, chapterTwoStart, chapterThreeStart, chapterFourStart, pages.length];
+  const starts = [...chapterStarts(), pages.length];
   chapterMenu.forEach(({ list }, index) => {
     const section = items.slice(starts[index], starts[index + 1]);
     $(list).replaceChildren(...section);
@@ -120,10 +129,14 @@ function makeNavigation() {
   });
 }
 
+function chapterStarts() {
+  return [0, chapterTwoStart, chapterThreeStart, chapterFourStart, chapterFiveStart, sandboxStart];
+}
+
 function renderNavigation() {
   visible('page-nav', furthest > 0);
   const page = pages[pageIndex];
-  const starts = [0, chapterTwoStart, chapterThreeStart, chapterFourStart];
+  const starts = chapterStarts();
   chapterMenu.forEach(({ menu, position }, index) => {
     visible(menu, furthest >= starts[index]);
     text(position, (page.chapter ?? 1) === index + 1 ? page.caption ?? page.shortLabel : '');
@@ -265,13 +278,15 @@ function renderPage(withMotion) {
   visible('chapter-two', chapter === 2);
   visible('chapter-three', chapter === 3);
   visible('chapter-four', chapter === 4);
+  visible('chapter-five', chapter === 5);
+  visible('chapter-finale', chapter === 6);
   visible('masthead', page.kind !== 'cover');
   text('chapter-heading', chapterMenu[chapter - 1].title);
   renderNavigation();
   $('main').scrollTop = 0;
   window.scrollTo(0, 0);
   if (chapter !== 1) {
-    const controller = [chapterTwo, chapterThree, chapterFour][chapter - 2];
+    const controller = [chapterTwo, chapterThree, chapterFour, chapterFive, sandbox][chapter - 2];
     controller.render(page, pageIndex < furthest);
     return;
   }
@@ -400,37 +415,73 @@ function prepareChapterFour() {
     restart: restartChapterFour, focus,
   });
   pages = [...pages.slice(0, chapterFourStart), ...chapterFour.pages];
+  chapterFiveStart = pages.length;
+  prepareChapterFive();
+}
+
+function prepareChapterFive() {
+  chapterFive = createChapterFive({
+    root: $('chapter-five'), advance: () => advance(), focus,
+    rewind(index) {
+      prepareSandbox();
+      makeNavigation();
+      rewindStory(chapterFiveStart + index);
+    },
+  });
+  pages = [...pages.slice(0, chapterFiveStart), ...chapterFive.pages];
+  sandboxStart = pages.length;
+  prepareSandbox();
+}
+
+function prepareSandbox() {
+  sandbox = createSandbox({
+    root: $('chapter-finale'), advance: () => advance(), focus, restartGame: reset,
+    rewind: index => rewindStory(sandboxStart + index),
+  });
+  pages = [...pages.slice(0, sandboxStart), ...sandbox.pages];
+}
+
+function rewindStory(index) {
+  furthest = index;
+  const chapter = pages[index].chapter ?? 1;
+  for (const { menu } of chapterMenu.slice(chapter - 1)) $(menu).open = false;
+  goTo(index);
 }
 
 function rewindChapterFour(index) {
-  furthest = chapterFourStart + index;
-  $('chapter-four-navigation').open = false;
-  goTo(furthest);
+  prepareChapterFive();
+  makeNavigation();
+  rewindStory(chapterFourStart + index);
+}
+
+function restartChapterFive() {
+  prepareChapterFive();
+  makeNavigation();
+  rewindStory(chapterFiveStart);
+}
+
+function restartSandbox() {
+  prepareSandbox();
+  makeNavigation();
+  rewindStory(sandboxStart);
 }
 
 function restartChapterFour() {
   prepareChapterFour();
   makeNavigation();
-  rewindChapterFour(0);
+  rewindStory(chapterFourStart);
 }
 
 function restartChapterThree() {
   prepareChapterThree();
-  furthest = chapterThreeStart;
-  $('chapter-three-navigation').open = false;
-  $('chapter-four-navigation').open = false;
   makeNavigation();
-  goTo(chapterThreeStart);
+  rewindStory(chapterThreeStart);
 }
 
 function restartChapterTwo() {
   prepareChapterTwo();
-  furthest = chapterTwoStart;
-  $('chapter-two-navigation').open = false;
-  $('chapter-three-navigation').open = false;
-  $('chapter-four-navigation').open = false;
   makeNavigation();
-  goTo(chapterTwoStart);
+  rewindStory(chapterTwoStart);
 }
 
 function reset() {
@@ -455,7 +506,9 @@ function reset() {
 $('start').addEventListener('click', () => advance());
 $('next').addEventListener('click', () => advance());
 $('reset').addEventListener('click', () => {
-  if (pages[pageIndex].chapter === 4) restartChapterFour();
+  if (pages[pageIndex].chapter === 6) restartSandbox();
+  else if (pages[pageIndex].chapter === 5) restartChapterFive();
+  else if (pages[pageIndex].chapter === 4) restartChapterFour();
   else if (pages[pageIndex].chapter === 3) restartChapterThree();
   else if (pages[pageIndex].chapter === 2) restartChapterTwo();
   else reset();

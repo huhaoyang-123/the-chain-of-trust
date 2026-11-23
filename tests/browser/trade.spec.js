@@ -549,3 +549,148 @@ test('chapter four compares costly and passing cabinets and reaches the tea cup 
   await expect(scene(page)).toHaveText('布商');
   await expect(page.locator('#chapter-three-navigation')).toBeVisible();
 });
+
+
+const chapterFive = page => page.locator('#chapter-five');
+const finale = page => page.locator('#chapter-finale');
+
+async function setRange(scope, name, value) {
+  const range = scope.getByRole('slider', { name, exact: true });
+  await range.press('Home');
+  const minimum = Number(await range.getAttribute('min'));
+  for (let position = minimum; position < value; position += 1) await range.press('ArrowRight');
+  await expect(range).toHaveValue(String(value));
+}
+
+async function enterChapterFive(page) {
+  await enterChapterFour(page);
+  for (const rule of ['托管 + 验货', '超时退款']) await cabinetRule(page, rule).check();
+  await next(page, '部署并封柜');
+  await reachOrder(page, '没有剩下一件');
+  await next(page, '听柜门的动静');
+  await finishCabinet(page);
+  await next(page, '读现实对照');
+  await next(page, '往公示牌那边走');
+  await next(page, '再看一眼');
+  await expect(page.locator('#chapter-five-navigation')).toBeHidden();
+  await next(page, '走进第五章');
+  await expect(scene(page)).toHaveText('记账先生的最后一页');
+  await chapterFive(page).locator('img').evaluate(image => image.decode());
+}
+
+async function prepareConsensus(page) {
+  await next(page, '等等记账先生');
+  await next(page, '听长老说磨石');
+  await expect(btn(page, '验石')).toBeHidden();
+  await next(page, '试磨一石');
+  await expect(chapterFive(page).getByRole('status')).toContainText('余数 13');
+  await next(page, '磨到命中');
+  await next(page, '验石');
+  await expect(chapterFive(page).getByRole('status')).toContainText('验算通过');
+  await next(page, '看看做这门活的人');
+  for (const name of ['老算盘', '懒书生', '袖中人']) {
+    await next(page, name);
+    await chapterFive(page).locator('.finale-profile img').evaluate(image => image.decode());
+    await expect(btn(page, name)).toHaveAttribute('aria-pressed', 'true');
+  }
+  await next(page, '拨一拨报酬和罚没');
+  await expect(chapterFive(page)).toContainText('抄书的人越来越多');
+  await setRange(chapterFive(page), '每页报酬', 5);
+  await setRange(chapterFive(page), '违规罚没', 4);
+  await expect(chapterFive(page)).toContainText('商人每季净收益 +14 铜币');
+  await next(page, '试试袖中人的拐点');
+  await next(page, '从八席开场');
+  await expect(chapterFive(page).getByRole('table')).toContainText('8/24 席');
+  await next(page, '从四席开场');
+  await next(page, '看看谁在多雇人');
+  await next(page, '试试单号上限');
+  await next(page, '立下两成上限');
+  await expect(chapterFive(page).getByRole('table')).toContainText('51%');
+  await next(page, '给不同买卖定页数');
+}
+
+async function playFiveSeasons(page, defend) {
+  if (defend) await chapterFive(page).getByRole('checkbox', { name: '每份记账权缴纳真实成本' }).check();
+  await next(page, '按这套规矩开账');
+  await chapterFive(page).locator('[data-scene="snow"] img').evaluate(image => image.decode());
+  await next(page, '公布第一季的两摞账');
+  await expect(chapterFive(page).getByRole('region', { name: '两条有效账' })).toBeVisible();
+  await next(page, '看完五季');
+  await expect(chapterFive(page)).toContainText(defend ? '付款保留' : '付款撤回');
+  await next(page, '合上五季账本');
+}
+
+async function enterFinale(page) {
+  await expect(page.locator('#chapter-finale-navigation')).toBeHidden();
+  for (const name of ['读记账的现实对照', '听听长老的话', '接过木箱', '走进终章']) await next(page, name);
+  await expect(scene(page)).toHaveText('开春');
+  await finale(page).locator('img').evaluate(image => image.decode());
+  await next(page, '摆上石台');
+}
+
+test('plays chapters one through five, compares a losing fork and a valid defense, then reaches the ending', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await enterChapterFive(page);
+  await prepareConsensus(page);
+  await playFiveSeasons(page, false);
+  await expect(btn(page, '读记账的现实对照')).toBeHidden();
+  await next(page, '重定记账规矩');
+  await expect(chapterFive(page).getByRole('slider', { name: '每页报酬' })).toHaveValue('5');
+  await playFiveSeasons(page, true);
+  await expect(scene(page)).toHaveText('这回，账守住了');
+  await enterFinale(page);
+  await next(page, '按这些规矩开市');
+  await next(page, '推进一季度');
+  await expect(finale(page)).toContainText('1 / 6 季');
+  await next(page, '看到第 6 季');
+  await next(page, '看看集市走到了哪里');
+  await expect(scene(page)).toHaveText('集市崩溃');
+  await next(page, '走到雾里');
+  await expect(finale(page)).toContainText('一个背着木箱的人');
+  await finale(page).locator('[data-scene="return"] img').evaluate(image => image.decode());
+  await next(page, '回到封面');
+  await expect(btn(page, '开始游戏')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('mobile sandbox compares a failed challenge with its retry and preserves earlier chapters', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enterChapterFive(page);
+  await prepareConsensus(page);
+  await playFiveSeasons(page, true);
+  await enterFinale(page);
+  const action = btn(page, '按这些规矩开市');
+  await finale(page).getByRole('spinbutton', { name: '老好人' }).fill('20');
+  await expect(action).toBeDisabled();
+  await finale(page).getByLabel('集市场景').selectOption('goods');
+  await expect(finale(page).getByRole('spinbutton', { name: '老好人' })).toBeDisabled();
+  await action.click();
+  await next(page, '看到第 6 季');
+  await next(page, '看看集市走到了哪里');
+  await expect(finale(page)).toContainText('还有一处没守住');
+  await next(page, '重新布置集市');
+  await finale(page).getByLabel('账本', { exact: true }).selectOption('ink');
+  await setRange(finale(page), '开户押金', 5);
+  await finale(page).getByRole('checkbox', { name: /托管/ }).check();
+  await finale(page).getByRole('checkbox', { name: /超时退款/ }).check();
+  await next(page, '按这些规矩开市');
+  await next(page, '看到第 6 季');
+  await finale(page).getByText('各季账目与见闻', { exact: true }).click();
+  await expect(finale(page)).toContainText('铁柜把 4 件没人接的货退给原主');
+  const contentBounds = await page.locator('#main').boundingBox();
+  const navBounds = await nav(page).boundingBox();
+  expect(contentBounds.y + contentBounds.height).toBeLessThanOrEqual(navBounds.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await next(page, '看看集市走到了哪里');
+  await expect(scene(page)).toHaveText('集市繁荣');
+  await expect(finale(page)).toContainText('这一回，挑战过了');
+  await expect(finale(page).getByRole('table', { name: '同一个集市的历次结果' }).locator('tbody tr')).toHaveCount(2);
+  await next(page, '走到雾里');
+  await next(page, '重新布置集市');
+  await expect(finale(page).getByLabel('集市场景')).toHaveValue('goods');
+  await expect(page.locator('#chapter-five-navigation')).toBeVisible();
+});

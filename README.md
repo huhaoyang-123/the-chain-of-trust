@@ -2,9 +2,9 @@
 
 《信任链》是区块链课程的叙事互动游戏项目。玩家从集市中的交易者逐步成为规则制定者，体验交易、公开记录、身份成本、合约和共识之间的关系。体验结构受 Nicky Case 的 [The Evolution of Trust](https://ncase.me/trust/) 启发。
 
-**前四章可以连续游玩。** 第一章在石台完成五笔交易，推演陌生人的市场。第二章用公示牌对照两种市场，亲手验证封印。第三章跟空白名字的新人做生意，试着调押金和查获率。第四章给铁柜试刻规则、封柜部署，逐季防住拖延和大单欺骗。底栏只开放已到达的章和页，回看保留当时的选择。见 [progress.md](progress.md)。
+**1.0 可以从封面连续玩到五章、终章沙盒与尾声。** 交易、公示牌、换名和铁柜依次引出记账权。第五章可以亲手磨石、验石，再用五季测试记账激励和确认规则。终章可以组合规则，挑战三个困难集市，或者自设人群和赛程。底栏只开放已到达的章和页，回看保留当时的选择。见 [progress.md](progress.md)。
 
-## 运行前四关
+## 运行 1.0
 
 使用 Node.js 22.12+（22 系列）或 24+。本轮实测 Node.js 26.2.0 和 Microsoft Edge。
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的本地地址，通常是 `http://127.0.0.1:5173/`。依赖安装后，页面使用本地素材，可在断网时预览。用 `npm run build` 生成 `dist/`，再用 `npm run preview` 查看构建结果。浏览器的 SHA-256 封印计算可在本地地址或 HTTPS 下运行。
+打开终端显示的本地地址，通常是 `http://127.0.0.1:5173/`。依赖安装后，页面使用本地素材，可在断网时预览。用 `npm run build` 生成 `dist/`，再用 `npm run preview` 查看构建结果。浏览器的 SHA-256 封印计算可在本地地址或 HTTPS 下运行。解压版 ZIP 可用 Node.js 直接运行 `node scripts/serve-release.mjs` 并打开屏幕上的地址。Windows 可双击包里的「启动游戏.cmd」。装好 Node 后，整包可离线运行。
 
 ```sh
 npm test
@@ -28,7 +28,7 @@ npm run test:browser
 1. 阅读 [进度与下一步](progress.md)，确认当前分支和待解决问题。
    [新版项目设计文档](docs/design/game-design.md) 是开发和验收的核心依据。采用新版的角色、场景正文与玩法规则，上一版设计稿已作废。画面、配文和分镜建议见 [呈现规范草案](docs/design/presentation-guidelines.md)。
 2. 阅读 [仓库与设计来源核查](docs/research/repository-audit.md)、[原作源码与复用分析](docs/research/evolution-of-trust.md)。
-3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md)、[第 3 关规格](docs/specs/level-03-identities.md)、[第 4 关规格](docs/specs/level-04-cabinet.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
+3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md)、[第 3 关规格](docs/specs/level-03-identities.md)、[第 4 关规格](docs/specs/level-04-cabinet.md)、[第 5 关规格](docs/specs/level-05-ledger.md)、[终章沙盒规格](docs/specs/finale-sandbox.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
 4. 按 [开发任务与验收](docs/development-plan.md) 推进；提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 原作研究与实现取舍
@@ -100,6 +100,6 @@ git diff --check
 
 脚本校验固定提交中的文件哈希，并检查原作的收益、策略、重复对战和循环赛行为。详细范围见 [脚本说明](scripts/README.md)。
 
-## 下一步
+## 1.0 验收
 
-第五章从记账先生杯边的钱袋接续，先落实记账权、奖励、验证与分叉的场景和验收例。见 [开发计划](docs/development-plan.md)。
+从同一起点重玩规矩，对照章节分支、五季守账、大单与小单等待、三类沙盒结局以及困难集市。模型、浏览器和发行包的检查范围见 [测试说明](tests/README.md)与[进度](progress.md)。

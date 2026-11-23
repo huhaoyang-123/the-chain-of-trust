@@ -90,6 +90,21 @@
 | [empty-cart.webp](level-four/empty-cart.webp) | 同一布商低头看空车，一只手收进怀里，车边是空石台。 | `3c47785453159eb3d977916967590b45c09ae6e5b270e35b09f89da3a02854de` |
 | [tea.webp](level-four/tea.webp) | 月下公示牌旁，木桌上冒热气的灰茶杯、沉钱袋和搁在布上的笔。 | `2514463b72cc921b7b9a8fe6a9d637d13522f3984ce9dc24b67bc36cecdcb2a3` |
 
+## 第五章与终章素材
+
+使用内置图像生成制作，参考河岸守夜、铁匠铺、记账先生立绘与晨雾集市。三位新记账人与大庄家独立绘制。场景保持人物、道具、石板路和照明在同一机位，最后一幅扩展为无边框的整幅河岸。
+
+| 文件 | 创作提示 | SHA-256 |
+| --- | --- | --- |
+| [winter.webp](level-five/winter.webp) | 雪初下，记账先生在老柳下洗笔入盒，长老站在几步外。 | `6752874c6e55991edfeb49fb8bbdad4ba7b38e103fd0ca6bc4b3b8582ce4dfba` |
+| [honest.webp](level-five/honest.webp) | 瘦削白发的老算盘，在油灯下以手指验账。 | `ca6ac950533c5366a02102010a4e1870977cfc11227f532503ef35241011eedc` |
+| [lazy.webp](level-five/lazy.webp) | 懒书生顺着低桌趴坐，握笔的手垂下，眼睛望向邻桌。 | `532cc1d46f3e10f0275d225d9dfd0c83e73d436016a0704c294b1677d94cc663` |
+| [sleeve.webp](level-five/sleeve.webp) | 袖中人穿深袖褐衣，把窄木页收进袖口。 | `10befee77ae8260b0fe9d6413ca14effa268c2d08630fe8c2b2b2565ad164734` |
+| [patron.webp](level-five/patron.webp) | 灰布棉袍、袖口洁净、眼角有细纹的大庄家。 | `225606a5fcee168518df939cfe7709c7c96d5a05ad1734872f92f781cd79418f` |
+| [snow.webp](level-five/snow.webp) | 雪夜的旧牌、两位抱木页的人和雪地上深浅相接的脚印。 | `9f47084a5a2c7c08335e28c2ef137891b102674a60342280db2380492181c2e3` |
+| [spring.webp](level-five/spring.webp) | 老柳生芽，算盘、火漆印和木匣摆在石台，铁柜在后方地面。 | `1b1997a77d1cc6b1ed3c25de87e8819824e11b4ae1df3cd24cb7805b800c954e` |
+| [return.webp](level-five/return.webp) | 同一条河岸小路上，背木箱的来客向晨雾中的集市走去。 | `931a6442c983bf7be042dad978a945cc0a76dc31ace1def09c4ad1def541ebed` |
+
 ## T3 历史试局素材
 
 两张图片于 2026-11-21 使用内置图像生成制作，源 PNG 保留，游戏文件按比例缩小并编码为 WebP。人物透明通道保留。两张图由本项目首次用于 T3。

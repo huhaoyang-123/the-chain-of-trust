@@ -1,6 +1,6 @@
 # 游戏机制规格起点
 
-本文记录原稿规则和机制问题。Q1–Q6 的原型工作决定见 [决定 0002](../decisions/0002-t1-t3-prototype.md)，其中群体参数仍待课堂校准。Q7–Q8 留待后续关卡。附件身份见 [来源核查](../research/repository-audit.md)。
+本文记录原稿规则和机制问题。Q1–Q6 的原型工作决定见 [决定 0002](../decisions/0002-t1-t3-prototype.md)，其中群体参数仍待课堂校准。Q7 的押金、铁柜及 Q8 的记账、分叉沿用[第三章](level-03-identities.md)、[第四章](level-04-cabinet.md)和[1.0 机制决定](../decisions/0003-v1-consensus-and-sandbox.md)。附件身份见 [来源核查](../research/repository-audit.md)。
 
 ## 原稿确定的基础
 

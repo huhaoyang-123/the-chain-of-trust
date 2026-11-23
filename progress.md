@@ -1,16 +1,24 @@
 # 信任链工程进度
 
-最后更新为 2026-11-23（Asia/Shanghai）。前四章已接通。第四章「自动铁柜」包含试刻、封柜、五季账本、两次挑战与重试对照。启动方法见 [README](README.md)。
+最后更新为 2026-11-23（Asia/Shanghai）。1.0 已接通五章与终章，包含三类沙盒结局和尾声。启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
-- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关](docs/specs/level-01-market.md)、[第 2 关](docs/specs/level-02-noticeboard.md)、[第 3 关](docs/specs/level-03-identities.md)、[第 4 关](docs/specs/level-04-cabinet.md)
+- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关](docs/specs/level-01-market.md)、[第 2 关](docs/specs/level-02-noticeboard.md)、[第 3 关](docs/specs/level-03-identities.md)、[第 4 关](docs/specs/level-04-cabinet.md)、[第 5 关](docs/specs/level-05-ledger.md)与[终章](docs/specs/finale-sandbox.md)
 - 美术与补写：[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-23 1.0 谁来记账与终章
+
+- 从默认分支 `a78dfc5` 建立 `feat/trust-v1-finale`，并纳入已交付的第三章 `c5caba5`、第四章 `40c43c9`。原先两章合入的是开发分支，1.0 汇总交付到默认分支的审阅入口。
+- 第五章按原稿 5-0 至 5-9 接续杯边的钱袋。玩家磨石与验石，查看三种记账人，比较报酬、罚没、私藏拐点及五季的分叉。20% 单号上限和真实成本可分别试验。达成目标后，长老把木箱交给玩家。
+- 终章接入自编人群、账本、开户押金、铁柜、记账和确认页数。三个困难场景各有胜利条件。沙盒可以逐季推进、快速跑完、回读账目和见闻、比较重试。三个结局都通向木箱尾声。
+- 新绘八幅雪景、角色、开春与归来画面。1.0 构建同时可制作本机运行的静态游戏包。
+- 30 项规则测试、11 项 Edge 浏览器测试通过。桌面 1280×720 和手机 390×844 从发行包复跑两条封面到尾声路线。核对 190 处本地文件链接、八张新图哈希、两个版本文件及 ZIP 的 71 个文件。
 
 ## 2026-11-23 第四章 自动铁柜
 

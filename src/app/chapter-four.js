@@ -180,7 +180,7 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
       case 'outcome': showOutcome(); break;
       case 'coda':
         frame({
-          title: '杯边的钱袋', lines: tea.slice(2), backdrop: 'tea', controls: [button('重玩第四章', restart)],
+          title: '杯边的钱袋', lines: tea.slice(2), backdrop: 'tea', controls: [next('走进第五章 →'), button('重玩第四章', restart)],
         });
         break;
       default: frame({ ...current, controls: [next(current.next)] });
