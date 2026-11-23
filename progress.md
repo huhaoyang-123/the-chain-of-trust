@@ -1,16 +1,24 @@
 # 信任链工程进度
 
-最后更新为 2026-11-22（Asia/Shanghai）。前三章已接通。第三章「换马甲」包含四位新人、两条冷启动路线、开户押金与查获率试验。启动方法见 [README](README.md)。
+最后更新为 2026-11-23（Asia/Shanghai）。前四章已接通。第四章「自动铁柜」包含试刻、封柜、五季账本、两次挑战与重试对照。启动方法见 [README](README.md)。
 
 ## 当前入口
 
 - 项目说明与目录：[README](README.md)
-- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关](docs/specs/level-01-market.md)、[第 2 关](docs/specs/level-02-noticeboard.md)、[第 3 关](docs/specs/level-03-identities.md)
+- 核心设计与验收：[新版项目设计文档](docs/design/game-design.md)、[第 1 关](docs/specs/level-01-market.md)、[第 2 关](docs/specs/level-02-noticeboard.md)、[第 3 关](docs/specs/level-03-identities.md)、[第 4 关](docs/specs/level-04-cabinet.md)
 - 美术与补写：[美术、文字与叙事规范草案](docs/design/presentation-guidelines.md)
 - 源码研究与复用结论：[研究报告](docs/research/evolution-of-trust.md)
 - 机制：[前两关工作决定](docs/decisions/0002-t1-t3-prototype.md)与[原稿问题索引](docs/specs/mechanics.md)
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
+
+## 2026-11-23 第四章 自动铁柜
+
+- 在第三章提交 `c5caba5` 上建立 `feat/level-four-iron-cabinet`。原稿 4-0 至 4-9 分成 19 个剧情、操作与结算页面。布商的故事随大单的真实结果分流，过关后以茶杯和钱袋接续记账权。
+- 实现三条可试刻规则、不可回改的部署、逐季账目与重铸对照。通关方案在两次挑战中保住货物，市场财富由 120 增到 188 铜币，五季费用合计 116 铜币。参数、收益口径及补写落点见第四章规格。
+- 新绘入镇、酒棚、铁匠铺、铁柜、磨洋工、大单两种结果和夜茶八个镜头。布商使用独立的中年男布商造型，三个场景延续脸、衣料和手车。
+- 构建、24 项单元测试与 9 项 Edge 浏览器测试通过。桌面 1280×720 和手机 390×844 各检查 11 个剧情和操作状态、八张新场景的比例与裁切。165 处本地文件链接及八张新增素材哈希核对通过。
+- 下一步是 T6 第五章，从杯边的钱袋进入记账权、奖励、验证与分叉。
 
 ## 2026-11-22 第三章 换马甲
 
