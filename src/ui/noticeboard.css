@@ -33,7 +33,13 @@
   position: absolute; width: 34%; height: 76%; bottom: 8%; right: 4%;
   object-fit: contain; object-position: center bottom;
 }
+.notice-character[data-character="clerk"] { height: 82%; }
+.notice-character[data-character="zhao"] { height: 79%; }
+.notice-character[data-character="herbalist"], .notice-character[data-character="ferryman"] { height: 71%; }
 .notice-player { left: 4%; right: auto; width: 24%; }
+@media (min-width: 851px) {
+  .notice-stage:has(.notice-character[data-character="clerk"]) { height: clamp(260px, 43svh, 420px); }
+}
 .notice-parcel { position: absolute; bottom: 37%; height: 16%; width: 10%; object-fit: contain; object-position: center bottom; }
 .notice-parcel.left { left: 33%; }
 .notice-parcel.right { right: 32%; }
