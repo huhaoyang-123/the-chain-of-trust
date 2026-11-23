@@ -1,0 +1,82 @@
+@media (min-width: 851px) {
+  #chapter-three-links { grid-template-columns: repeat(var(--chapter-pages), minmax(0, 1fr)); }
+  .identity-stage { height: clamp(250px, 38svh, 425px); }
+  .notice-vista.with-board .identity-stage { min-height: 282px; }
+}
+.identity-stage[data-scene="summer"] .notice-scenery,
+.identity-stage[data-scene="trade"] .notice-scenery,
+.identity-stage[data-scene="departure"] .notice-scenery { object-position: center 60%; }
+.identity-stage:is([data-scene="river"], [data-scene="river-glance"], [data-scene="gate"], [data-scene="watch-post"]) {
+  height: auto;
+  aspect-ratio: 12 / 5;
+}
+.identity-stage[data-scene="river"] .notice-scenery { object-position: center 30%; }
+.identity-stage[data-scene="river-glance"] .notice-scenery { object-position: center 92%; }
+.identity-stage[data-scene="gate"] .notice-scenery { object-position: center 79%; }
+.identity-stage[data-scene="watch-post"] .notice-scenery { object-position: center 58%; }
+@media (max-width: 520px) {
+  .identity-stage:is([data-scene="river"], [data-scene="river-glance"], [data-scene="gate"], [data-scene="watch-post"]) {
+    aspect-ratio: 16 / 9;
+  }
+}
+.identity-stage .notice-parcel { bottom: 34%; }
+.identity-stage .notice-character[data-character="xiaoman"] { height: 64%; }
+.identity-stage .notice-character[data-character="new-hat"] { height: 78%; }
+.identity-stage[data-scene="trade"] .notice-character { animation: identity-arrival .44s ease-out both; }
+.identity-stage[data-revealed] .notice-character { animation: identity-reply .47s ease-out both; }
+.identity-stage[data-declined] .notice-character { animation: identity-step-back .45s ease-out both; }
+@keyframes identity-arrival { from { transform: translateX(10px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes identity-reply { 45% { transform: translate(-3px, 1px) rotate(-.75deg); } }
+@keyframes identity-step-back { to { transform: translateX(12px); opacity: .88; } }
+.identity-stage:is([data-scene="river"], [data-scene="river-glance"], [data-scene="summer"])::before {
+  content: ""; position: absolute; z-index: 1; inset: 20% -16% 22%; pointer-events: none;
+  background: radial-gradient(ellipse at 52% 68%, #d9c59836, transparent 55%);
+  animation: river-mist 13s ease-in-out infinite alternate;
+}
+
+.blank-page { display: flex; flex-direction: column; justify-content: center; }
+.name-entry { margin: 14px 0 8px; font: 700 clamp(18px, 2.1vw, 25px) var(--serif); }
+.blank-marks { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #a49a7b; font-size: 13px; }
+.blank-square { display: inline-flex; width: 15px; height: 15px; border-radius: 2px; border: 1px solid #a09982; background: #e9e3c9; }
+.blank-marks .board-mark { flex: 0 0 15px; }
+.identity-actions .choice { min-height: 44px; }
+.identity-paper .chapter-prose { max-width: 58em; }
+
+.cold-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cold-quarter { padding: 9px 12px; border: 1px solid #a4a295; background: #e6dfca; }
+.cold-quarter h3 { margin: 0; font: 700 15px/1.55 var(--serif); }
+.cold-quarter .chapter-metrics { margin: 5px 0 0; }
+.cold-quarter .chapter-metrics dd { font-size: 18px; }
+
+.deposit-lab { margin-top: 16px; }
+.deposit-controls {
+  display: grid; grid-template-columns: auto auto minmax(72px, 1fr) auto auto;
+  align-items: center; justify-content: start; gap: 10px 12px; padding: 12px;
+  border: 1px solid #a99877; background: #e7dcc1; font-size: 14px; color: #2d3e34;
+}
+.deposit-controls output { min-width: 5em; font-weight: 700; }
+.deposit-controls input { width: 100%; min-width: 45px; accent-color: #536e5b; }
+.deposit-controls select { background: #eee7d7; color: var(--ink); padding: 4px 8px; border: 1px solid #8f9076; font: inherit; }
+.deposit-note { margin: 11px 0 5px; font-family: var(--serif); }
+.deposit-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 10px 0 12px;
+  border-block: 1px solid #a9a086; gap: 10px; padding: 9px 2px;
+}
+.deposit-stats dd { font-size: 16px; }
+.deposit-graph { border: 1px solid #beb7a1; padding: 9px; background: #ebe6d4; }
+.deposit-plot { width: 100%; height: auto; display: block; max-width: 1050px; }
+.deposit-explainer { margin: 2px 0 3px; font-size: 12px; color: #4f5b4f; }
+.deposit-details .season-data { margin-top: 9px; }
+.deposit-table [data-selected] { background: #ded3b4; }
+
+@media (max-width: 620px) {
+  .blank-page { padding: 9px 13px; }
+  .name-entry { margin: 4px 0 2px; }
+  .blank-marks { padding: 4px 0; }
+  .cold-grid { grid-template-columns: minmax(0, 1fr); }
+  .deposit-controls { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 8px; }
+  .deposit-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .identity-stage::before, .identity-stage .notice-character { animation: none !important; }
+}

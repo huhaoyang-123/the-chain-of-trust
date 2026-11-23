@@ -2,9 +2,9 @@
 
 《信任链》是区块链课程的叙事互动游戏项目。玩家从集市中的交易者逐步成为规则制定者，体验交易、公开记录、身份成本、合约和共识之间的关系。体验结构受 Nicky Case 的 [The Evolution of Trust](https://ncase.me/trust/) 启发。
 
-**前两章可以连续游玩。** 第一章在石台完成五笔交易，推演陌生人的市场。走近空白木牌后进入第二章，查公开记录做六笔交易，对照两种市场，亲手验证封印牌。底栏只开放已到达的章和页，回看保留当时的选择。见 [progress.md](progress.md)。
+**前四章可以连续游玩。** 第一章在石台完成五笔交易，推演陌生人的市场。第二章用公示牌对照两种市场，亲手验证封印。第三章跟空白名字的新人做生意，试着调押金和查获率。第四章给铁柜试刻规则、封柜部署，逐季防住拖延和大单欺骗。底栏只开放已到达的章和页，回看保留当时的选择。见 [progress.md](progress.md)。
 
-## 运行前两关
+## 运行前四关
 
 使用 Node.js 22.12+（22 系列）或 24+。本轮实测 Node.js 26.2.0 和 Microsoft Edge。
 
@@ -28,7 +28,7 @@ npm run test:browser
 1. 阅读 [进度与下一步](progress.md)，确认当前分支和待解决问题。
    [新版项目设计文档](docs/design/game-design.md) 是开发和验收的核心依据。采用新版的角色、场景正文与玩法规则，上一版设计稿已作废。画面、配文和分镜建议见 [呈现规范草案](docs/design/presentation-guidelines.md)。
 2. 阅读 [仓库与设计来源核查](docs/research/repository-audit.md)、[原作源码与复用分析](docs/research/evolution-of-trust.md)。
-3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
+3. 开发直接依据 [机制决定](docs/decisions/0002-t1-t3-prototype.md)、[第 1 关规格](docs/specs/level-01-market.md)、[第 2 关规格](docs/specs/level-02-noticeboard.md)、[第 3 关规格](docs/specs/level-03-identities.md)、[第 4 关规格](docs/specs/level-04-cabinet.md) 与 [技术架构](docs/architecture.md)。场景和动作见 [美术与动画](docs/art-direction.md)。
 4. 按 [开发任务与验收](docs/development-plan.md) 推进；提交约定见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 原作研究与实现取舍
@@ -102,4 +102,4 @@ git diff --check
 
 ## 下一步
 
-T4 将单回合扩展为五位商人的交易流程，接入季度模拟和策略人数、发货比例、财富曲线。T5 使用相同初始条件呈现两种信息规则的结果，再加入公示牌和封印演示。见 [开发计划](docs/development-plan.md)。
+第五章从记账先生杯边的钱袋接续，先落实记账权、奖励、验证与分叉的场景和验收例。见 [开发计划](docs/development-plan.md)。
