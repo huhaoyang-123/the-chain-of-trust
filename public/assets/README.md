@@ -56,6 +56,25 @@
 | [notions.webp](level-two/notions.webp) | 铺在粗布上的针线零碎。 | `4b8343ce05ed41fa84ddd2ea29495b091df52e5c50c1177b60677b0e4b2a27a2` |
 | [mint.webp](level-two/mint.webp) | 摊在纸上的一小撮干薄荷。 | `e61c555553c348c525bb32b0c17be48d4c599fb3d443aebf52bce5b89a5b5027` |
 
+## 第三章素材
+
+使用内置图像生成制作。新人物按各自的外貌和职业描写独立生成。河边与孙二的立绘采用第二章老赵作为同一角色的身份参考。盛夏、木匣和初秋延续同一河镇的画风与地貌。人物和物件保留透明通道。先单独绘制陈伯的造型，再把陈伯、手灯、石台和石板路画进同一个夜景。
+
+| 文件 | 画面提示 | SHA-256 |
+| --- | --- | --- |
+| [summer.webp](level-three/summer.webp) | 盛夏老柳与发烫的石台，浅日光和远处的摊棚。 | `d141ce488421963e30841cb40d878a2762954e4622716de106aa00be5d8644d5` |
+| [river.webp](level-three/river.webp) | 黄昏河岸，老赵蹲着削去木牌上的旧名，水边有一块新木牌。 | `18ca325f26f619a3bba0c875c79fcf4e5ef95d9ccbafb8b14d13c38aac1cfd21` |
+| [gate.webp](level-three/gate.webp) | 集市木门、铜扣木匣和被柳影切开的石路。 | `00dec6c7cdfb5d786bd8237b6e3625cef5fe615fbe0987705fecf8582429377c` |
+| [autumn.webp](level-three/autumn.webp) | 稻田初黄，镇口远处有沉重的木车。 | `76a45ef5451544b97b48708fe5499923db455aac05d1031eb19fe7c3def977d1` |
+| [watch-post.webp](level-three/watch-post.webp) | 陈伯站在石台旁的石板路上，手灯照亮鞋边。远处是隔河灯火。 | `dec7282eab8d7f0310b8a43c5dcc1e244cc42c4219f7b5f29107efcead83b472` |
+| [xiaoman.webp](level-three/xiaoman.webp) | 洗白短褂、露出的瘦腕和叠得方正的小包，站姿有些局促。 | `68571f0181300aa4e4163eee2c04039814723b88c85f7a05ac4824ccf94a7054` |
+| [ayin.webp](level-three/ayin.webp) | 鬓边有小顶针，腕缠彩线，灰青短衫配深色褶裙。 | `263b46f7bfd6f4cb2e4f74f9ba8ecaa2002bb27d30e1b438e239e570ce52408c` |
+| [new-hat.webp](level-three/new-hat.webp) | 瘦长脸，帽沿缝线齐整，手扶布包。 | `4ffdd54a2c73a6097749cd122937a68594e539b494584f8b2eb0e0f53a018fda` |
+| [watchman.webp](level-three/watchman.webp) | 陈伯人物造型参考，灰鬓、旧夹袄、纸灯和腰间的梆子。 | `679e72a441785cb5ee36e9aafaa2d50e06ada375ece62d3b869cf7dc96fd42b8` |
+| [sun-er.webp](level-three/sun-er.webp) | 沿用老赵的脸和宽肩，换上干净浅衣与束发布，手背保留旧疤。 | `124e4e7f12b9013122feab1fb42c06f163acb15ae590270ab83999071fcc4128` |
+| [straw-shoes.webp](level-three/straw-shoes.webp) | 一双新编草鞋，鞋底紧密，放在一小折包布上。 | `b499025db6ceeacad97328cc7647067d09404d4e2c682a9b27dc97943447b197` |
+| [embroidery.webp](level-three/embroidery.webp) | 未漂白的绣帕，一角是半开的栀子。 | `d9f40c24c38ee2ec95a2913763e4c01daf448e5b6b418c3a20f8970df4449cab` |
+
 ## T3 历史试局素材
 
 两张图片于 2026-11-21 使用内置图像生成制作，源 PNG 保留，游戏文件按比例缩小并编码为 WebP。人物透明通道保留。两张图由本项目首次用于 T3。
