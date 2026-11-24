@@ -20,7 +20,7 @@ export function button(label, action, { id = '', disabled = false } = {}) {
 
 const imagePath = (name, chapter) => `${import.meta.env.BASE_URL}assets/level-${chapter}/${name}.webp`;
 
-function image(name, className, chapter = 'two') {
+export function image(name, className, chapter = 'two') {
   const node = element('img', '', className);
   node.src = imagePath(name, chapter);
   node.alt = '';

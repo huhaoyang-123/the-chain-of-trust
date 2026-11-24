@@ -1,0 +1,115 @@
+.finale-stage {
+  height: auto;
+  aspect-ratio: 12 / 5;
+  background: #46473f;
+}
+.finale-stage[data-scene="winter"] .notice-scenery,
+.finale-stage[data-scene="return"] .notice-scenery { object-position: center 66%; }
+.finale-stage[data-scene="patron"] .notice-scenery { object-position: center 39%; }
+.finale-stage[data-scene="spring"] .notice-scenery { object-position: center 64%; }
+.finale-stage[data-scene="snow"] .notice-scenery { object-position: center 66%; }
+.finale-paper h2 { margin-bottom: 8px; }
+.finale-fields, .finale-challenge, .finale-figure, .sandbox-section {
+  min-width: 0;
+}
+.finale-paper .chapter-prose { max-width: 56em; }
+.finale-challenge { margin-top: 14px; }
+.finale-challenge > p, .finale-facts, .finale-note { line-height: 1.5; }
+.finale-facts { font-size: 13px; font-variant-numeric: tabular-nums; }
+.finale-note { color: var(--muted); font-size: 12px; }
+.finale-choice-tray { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.finale-choice-tray [aria-pressed="true"] { background: #364c43; color: #f6eddf; }
+.finale-profile {
+  display: grid; grid-template-columns: minmax(150px,.8fr) minmax(0,1.2fr); gap: clamp(12px, 3vw, 30px);
+  align-items: center;
+}
+.finale-profile img { max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #827c69; }
+.finale-workbench, .sandbox-charts {
+  display: grid; grid-template-columns: minmax(0,.78fr) minmax(0,1.22fr);
+  gap: clamp(12px, 3vw, 36px); margin-top: 15px; align-items: start;
+}
+.finale-workbench .finale-fields { border-top: 1px solid #938f7f; padding-top: 3px; }
+.finale-field {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+  gap: 3px 8px; padding: 8px 0; font-size: 13px;
+}
+.finale-field output { font-variant-numeric: tabular-nums; font-weight: 650; }
+.finale-field input { min-width: 0; width: 100%; grid-column: 1 / -1; accent-color: #466055; margin: 0; }
+.finale-check { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; }
+.finale-check input { accent-color: #466055; width: 16px; height: 16px; margin: 0; flex: 0 0 16px; }
+.finale-field input:focus-visible, .finale-check input:focus-visible, .finale-number :is(input, select):focus-visible {
+  outline: 2px solid #35554a; outline-offset: 2px;
+}
+.finale-figure { margin: 0 0 8px; }
+.finale-figure figcaption { font: 700 17px/1.4 var(--serif); color: #31453c; margin-bottom: 8px; }
+.finale-legend, .finale-stacks, .wealth-axis { list-style: none; padding: 0; margin: 0; }
+.finale-legend { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 4px; margin-bottom: 9px; font-size: 12px; }
+.finale-legend li { display: inline-flex; align-items: center; gap: 4px; }
+.finale-legend li::before { content: ""; width: 10px; height: 10px; background: var(--series); }
+.finale-stacks { display: grid; gap: 4px; }
+.finale-stacks > li { display: grid; grid-template-columns: 4em minmax(0,1fr); align-items: center; font-size: 12px; }
+.finale-stack { display: flex; gap: 2px; min-width: 0; }
+.finale-stack > span {
+  flex-basis: 0; min-width: 0; height: 19px; overflow: hidden; text-align: center; font-size: 11px; line-height: 19px;
+  background: var(--series); color: #202e29; font-variant-numeric: tabular-nums;
+}
+[data-series="0"] { --series: #92ae98; }
+[data-series="1"] { --series: #c99579; }
+[data-series="2"] { --series: #91a9b1; }
+[data-series="3"] { --series: #c4b68d; }
+[data-series="4"] { --series: #bba4b2; }
+.finale-forks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.finale-branch {
+  min-width: 0; padding: 10px; border: 1px solid #9d9887; background: #ddd4bf;
+}
+.finale-branch[data-winner="true"] { border-color: #587364; background: #d2dac5; }
+.finale-branch h3 { margin: 0; font: 650 16px var(--serif); }
+.finale-branch p { font-size: 12px; }
+.finale-pages { padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px; list-style: none; }
+.finale-pages li {
+  display: grid; place-items: center; width: 24px; aspect-ratio: 1;
+  color: #293d33; background: #f1e8d1; border: 1px solid #a09879; font-size: 11px;
+}
+.finale-pages li:nth-child(2) { border-color: #936146; color: #69382c; font-weight: 700; }
+.sandbox-intro { margin-top: 15px; }
+.sandbox-intro .finale-number { max-width: 32em; }
+.sandbox-groups {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 28px; margin-top: 13px;
+}
+.sandbox-section { margin: 0; padding: 4px 0 0; border: 0; border-top: 1px solid #9e9a87; }
+.sandbox-section legend { padding-right: 8px; font: 700 17px var(--serif); }
+.finale-number {
+  display: grid; grid-template-columns: minmax(5em,1fr) minmax(62px,auto); align-items: center; gap: 8px;
+  padding: 4px 0; font-size: 13px;
+}
+.finale-number :is(input, select) {
+  min-width: 0; width: 100%; max-width: 13em; justify-self: end;
+  color: var(--ink); background: #f0e9d8; border: 1px solid #8c8b78; padding: 5px;
+  border-radius: 2px; font: inherit; font-variant-numeric: tabular-nums;
+}
+.sandbox-results { margin-top: 12px; }
+.wealth-line canvas { display: block; width: 100%; height: auto; background: #eee8d5; border-bottom: 1px solid #a09d8a; }
+.wealth-axis { display: flex; justify-content: space-between; margin: 5px 6px 0; font-size: 11px; }
+.sandbox-log { margin-top: 10px; border-top: 1px solid #a4a295a3; padding: 6px 0; font-size: 13px; }
+.sandbox-log :is(ol, ul) { padding-left: 1.4em; margin: 6px 0; line-height: 1.55; }
+.sandbox-log li + li { margin-top: 3px; }
+
+@media (min-width: 851px) {
+  #chapter-five-links, #chapter-finale-links { grid-template-columns: repeat(var(--chapter-pages), minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .finale-stage { aspect-ratio: 16 / 9; }
+  .finale-profile, .finale-workbench, .sandbox-groups, .sandbox-charts { grid-template-columns: minmax(0,1fr); }
+  .finale-profile { max-width: 470px; }
+  .sandbox-charts { gap: 14px; }
+}
+.page-nav:has(#chapter-five-navigation:not([hidden])) {
+  max-height: 39svh;
+  overflow-y: auto;
+}
+.page-nav:has(#chapter-five-navigation:not([hidden])) .chapter-navigation summary { min-height: 36px; }
+
+@media (min-width: 851px) {
+  .finale-stage[data-scene="return"] { aspect-ratio: 3 / 1; }
+  .page-nav:has(#chapter-five-navigation:not([hidden])) .chapter-navigation summary { min-height: 29px; }
+}

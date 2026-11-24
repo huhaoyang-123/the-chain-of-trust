@@ -1,0 +1,243 @@
+import { SHIP } from '../simulation/trade.js';
+import { button, element, image } from './noticeboard.js';
+
+const signed = value => value > 0 ? `+${value}` : String(value).replace('-', '−');
+const showNumber = value => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value);
+
+export function identityScene(scene, character, trade) {
+  const stage = element('div', '', 'notice-stage identity-stage');
+  stage.dataset.scene = scene;
+  const backdrops = { trade: 'summer', departure: 'summer', 'river-glance': 'river' };
+  const backdrop = backdrops[scene] ?? scene;
+  stage.append(image(backdrop, 'notice-scenery', 'three'));
+  if (character) {
+    const id = typeof character === 'string' ? character : character.id;
+    const portrait = image(id, 'notice-character', id === 'elder' ? 'one' : 'three');
+    portrait.dataset.character = id;
+    stage.append(portrait);
+  }
+  if (scene === 'trade') {
+    stage.append(image('player', 'notice-player', 'one'));
+    const revealed = trade && !trade.declined;
+    const playerItem = revealed ? (trade.playerMove === SHIP ? 'goods' : 'stone') : 'bundle';
+    const otherItem = revealed ? character.cargo : 'bundle';
+    stage.append(image(playerItem, 'notice-parcel left', 'one'));
+    stage.append(image(otherItem, 'notice-parcel right', ['straw-shoes', 'embroidery'].includes(otherItem) ? 'three' : 'one'));
+    if (revealed) stage.dataset.revealed = '';
+    if (trade?.declined) stage.dataset.declined = '';
+  }
+  return stage;
+}
+
+export function nameCard(person, outcome) {
+  const aside = element('aside', '', 'public-board blank-page');
+  aside.setAttribute('aria-label', '封印牌上的记录');
+  aside.append(element('h3', '封印牌'), element('p', person.name, 'name-entry'));
+  const marks = element('div', '', 'blank-marks');
+  if (!outcome || outcome.declined) {
+    const square = element('span', '', 'blank-square');
+    square.setAttribute('aria-hidden', 'true');
+    marks.append(square, element('span', '空白 · 没有交易记录'));
+  } else {
+    const shipped = outcome.otherMove === SHIP;
+    const mark = element('span', shipped ? '◆' : '■', 'board-mark');
+    mark.dataset.move = outcome.otherMove;
+    marks.append(mark, element('span', shipped ? '绿格 · 已发货' : '红格 · 发了石头'));
+  }
+  aside.append(marks);
+  if (outcome && !outcome.declined && ['sun-er', 'new-hat'].includes(person.id)) {
+    aside.append(element('p', '旧名仍留在牌上。换一个名字，牌上就又是空白。', 'board-key'));
+  }
+  return aside;
+}
+
+export function totals(run) {
+  return {
+    admitted: run.seasons.reduce((sum, season) => sum + season.admitted, 0),
+    blocked: run.seasons.reduce((sum, season) => sum + season.blocked, 0),
+    attempts: run.seasons.reduce((sum, season) => sum + season.attempts, 0),
+    captured: run.seasons.reduce((sum, season) => sum + season.captured, 0),
+    compensated: run.seasons.reduce((sum, season) => sum + season.compensated, 0),
+  };
+}
+
+function measure(label, value) {
+  const pair = element('div');
+  pair.append(element('dt', label), element('dd', String(value)));
+  return pair;
+}
+
+export function coldLedger(run, through) {
+  const grid = element('div', '', 'cold-grid');
+  for (const season of run.seasons.slice(0, through)) {
+    const card = element('section', '', 'cold-quarter');
+    card.append(element('h3', `第 ${season.quarter} 季`));
+    const stats = element('dl', '', 'chapter-metrics');
+    stats.append(measure('新人进场', season.admitted), measure('新人被拒', season.blocked), measure('换名行骗', season.attempts));
+    card.append(stats);
+    grid.append(card);
+  }
+  return grid;
+}
+
+function wealthPlot(results, deposit, width) {
+  const plot = element('canvas', '', 'deposit-plot');
+  plot.width = Math.min(1050, Math.max(200, width));
+  plot.height = 152;
+  const ctx = plot.getContext('2d');
+  const largest = Math.ceil(Math.max(...results.map(point => point.totalWealth)) / 100) * 100;
+  const smallest = Math.floor(results[0].openingCapital / 100) * 100;
+  const span = largest - smallest;
+  const left = 39;
+  const right = plot.width - 13;
+  const x = index => left + (right - left) * (index / (results.length - 1));
+  const y = wealth => 115 - (wealth - smallest) * 96 / span;
+  ctx.font = '12px system-ui, sans-serif';
+  for (let i = 0; i < 3; i += 1) {
+    const mark = smallest + i * span / 2;
+    ctx.strokeStyle = '#b1ad97';
+    ctx.beginPath();
+    ctx.moveTo(left - 3, y(mark));
+    ctx.lineTo(right, y(mark));
+    ctx.stroke();
+    ctx.fillStyle = '#525b53';
+    ctx.fillText(String(mark), 1, y(mark) + 4);
+  }
+
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#526e5e';
+  ctx.beginPath();
+  results.forEach((point, index) => {
+    if (index === 0) ctx.moveTo(x(index), y(point.totalWealth));
+    else ctx.lineTo(x(index), y(point.totalWealth));
+  });
+  ctx.stroke();
+  for (const [index, point] of results.entries()) {
+    const selected = index === deposit;
+    ctx.fillStyle = selected ? '#a16a33' : '#526e5e';
+    ctx.beginPath();
+    ctx.arc(x(index), y(point.totalWealth), selected ? 5 : 2.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillText(String(index), x(index) - (index === 10 ? 7 : 3), 135);
+  }
+  plot.setAttribute('role', 'img');
+  plot.setAttribute('aria-label', '押金与市场总财富折线图，数据可在下方表格中查看');
+  return plot;
+}
+
+function sweepTable(results, selected) {
+  const details = element('details', '', 'season-data');
+  details.append(element('summary', '查看各档数据'));
+  const table = element('table', '', 'deposit-table');
+  const headers = element('tr');
+  for (const text of ['押金', '总财富', '进场新人', '换名行骗']) {
+    const th = element('th', text);
+    th.scope = 'col';
+    headers.append(th);
+  }
+  const head = element('thead');
+  head.append(headers);
+  const body = element('tbody');
+  for (const [index, result] of results.entries()) {
+    const row = element('tr');
+    if (index === selected) row.dataset.selected = '';
+    const { admitted, attempts } = totals(result);
+    for (const value of [index, result.totalWealth, admitted, attempts]) row.append(element('td', String(value)));
+    body.append(row);
+  }
+  table.append(head, body);
+  details.append(table);
+  return details;
+}
+
+function sampleLedger(run) {
+  const details = element('details', '', 'season-data');
+  details.append(element('summary', '看看木匣里的钱去了哪儿'));
+  const honest = run.ledger.find(entry => entry.type === 'honest' && entry.stage === 'open');
+  const penalty = run.ledger.find(entry => entry.stage === 'forfeit');
+  if (honest) {
+    const refund = run.ledger.find(entry => entry.id === honest.id && entry.stage === 'refund');
+    details.append(element('p', `一位新人原有 ${honest.cash + honest.amount} 枚铜币。开户锁起 ${honest.amount} 枚，手里剩 ${honest.cash} 枚。两笔都发货后取回 ${refund.amount} 枚，最后有 ${refund.cash} 枚。`));
+  } else {
+    details.append(element('p', '这一档押金下，新人都留在门外。'));
+  }
+  if (penalty) details.append(element('p', `一次行骗被查到。锁起的 ${penalty.amount} 枚铜币赔给这笔交易的受害者。`));
+  else details.append(element('p', '这次没有发生罚没。'));
+  return details;
+}
+
+export function depositLab({ initial, advanced, locked, getResults, onChange, finish, width, note }) {
+  const current = { ...initial };
+  let results = getResults(current.capture);
+  const lab = element('div', '', 'deposit-lab');
+  const settings = element('div', '', 'deposit-controls');
+  const rangeLabel = element('label', '开户押金');
+  rangeLabel.htmlFor = 'deposit-range';
+  const amount = element('output');
+  amount.setAttribute('for', 'deposit-range');
+  const range = element('input');
+  range.type = 'range';
+  range.id = 'deposit-range';
+  range.min = '0';
+  range.max = '10';
+  range.value = String(current.deposit);
+  range.disabled = locked;
+  settings.append(rangeLabel, amount, range);
+  let select;
+  if (advanced) {
+    const probabilityLabel = element('label', '查获概率');
+    probabilityLabel.htmlFor = 'capture-probability';
+    select = element('select');
+    select.id = 'capture-probability';
+    for (const odds of [25, 50, 75, 100]) {
+      const option = element('option', `${odds}%`);
+      option.value = String(odds);
+      option.selected = odds === current.capture;
+      select.append(option);
+    }
+    select.disabled = locked;
+    settings.append(probabilityLabel, select);
+  }
+  const feedback = element('p', '', 'deposit-note');
+  const stats = element('dl', '', 'chapter-metrics deposit-stats');
+  stats.setAttribute('aria-live', 'polite');
+  const details = element('div', '', 'deposit-details');
+  const graph = element('div', '', 'deposit-graph');
+  const controls = element('div', '', 'chapter-actions');
+  controls.append(button(advanced ? '以这档押金结算 →' : '到夜里看看 →', finish));
+  lab.append(settings, feedback, stats, graph, details, controls);
+
+  function redraw() {
+    const { deposit, capture } = current;
+    const run = results[deposit];
+    const { admitted, blocked, attempts, captured, compensated } = totals(run);
+    amount.textContent = `${deposit} 铜币`;
+    range.setAttribute('aria-valuetext', amount.textContent);
+    feedback.textContent = note(run, deposit, capture);
+    stats.replaceChildren(
+      measure('四季后总财富', run.totalWealth), measure('诚实新人进场', `${admitted} 人`),
+      measure('受挡新人', `${blocked} 人`), measure('换名行骗', `${attempts} 次`),
+      measure('查获并赔付', `${captured} 次 · ${compensated} 铜币`),
+      measure('骗一笔的预期收益', `${signed(run.expectedProfit)} 铜币`),
+    );
+    const expected = element('p', `查获概率 ${capture}% × 押金 ${deposit} = 预期罚没 ${showNumber(capture * deposit / 100)} 枚。财富含仍留在门外的钱袋与待退押金。`, 'deposit-explainer');
+    graph.replaceChildren(wealthPlot(results, deposit, width), expected);
+    const recent = [...details.children].map(child => child.open);
+    details.replaceChildren(sampleLedger(run), sweepTable(results, deposit));
+    Array.from(details.children).forEach((child, index) => { child.open = recent[index] ?? false; });
+  }
+
+  range.addEventListener('input', () => {
+    current.deposit = Number(range.value);
+    onChange({ ...current });
+    redraw();
+  });
+  select?.addEventListener('change', () => {
+    current.capture = Number(select.value);
+    results = getResults(current.capture);
+    onChange({ ...current });
+    redraw();
+  });
+  redraw();
+  return lab;
+}

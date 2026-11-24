@@ -269,7 +269,10 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
         if (!seal && !checking && !sealError) void computeSeals(true);
         return;
       case 'summer':
-        frame({ title: '夏天的第一阵热风', lines: summer, scene: 'summer', controls: [button('重玩第二章', restart)] });
+        frame({
+          title: '夏天的第一阵热风', lines: summer, scene: 'summer',
+          controls: [next('走进第三章 →'), button('重玩第二章', restart)],
+        });
         return;
       default: {
         const lines = page.lines.slice();
@@ -288,6 +291,7 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
 
   return {
     pages,
+    get balance() { return market.agents[0].wallet; },
     render(page, past) {
       current = page;
       historical = past;

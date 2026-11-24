@@ -1,6 +1,13 @@
 import '../ui/market.css';
 import '../ui/noticeboard.css';
+import '../ui/identities.css';
+import '../ui/cabinet.css';
+import '../ui/finale.css';
 import { createChapterTwo } from './chapter-two.js';
+import { createChapterThree } from './chapter-three.js';
+import { createChapterFour } from './chapter-four.js';
+import { createChapterFive } from './chapter-five.js';
+import { createSandbox } from './sandbox.js';
 import {
   coda, dispersal, dispersalNote, elderClosing, elderOpening, prologue, reality,
   seasonNotes, SEASONS, selectEncounters, tradeRules, tradeStory, walletNote,
@@ -23,6 +30,14 @@ const text = (id, value) => { $(id).textContent = value; };
 const visible = (id, yes) => { $(id).hidden = !yes; };
 const amount = n => n > 0 ? `+${n}` : String(n).replace('-', '−');
 const nameOfMove = move => move === SHIP ? '发货' : '发石头';
+const chapterMenu = [
+  { title: '第一章：陌生人的集市', menu: 'chapter-navigation', list: 'page-links', position: 'page-position' },
+  { title: '第二章：公示牌', menu: 'chapter-two-navigation', list: 'chapter-two-links', position: 'chapter-two-position' },
+  { title: '第三章：换马甲', menu: 'chapter-three-navigation', list: 'chapter-three-links', position: 'chapter-three-position' },
+  { title: '第四章：自动铁柜', menu: 'chapter-four-navigation', list: 'chapter-four-links', position: 'chapter-four-position' },
+  { title: '第五章：谁来记账', menu: 'chapter-five-navigation', list: 'chapter-five-links', position: 'chapter-five-position' },
+  { title: '终章：沙盒', menu: 'chapter-finale-navigation', list: 'chapter-finale-links', position: 'chapter-finale-position' },
+];
 
 let pages;
 let pageIndex;
@@ -36,6 +51,14 @@ let transactions;
 let navButtons;
 let chapterTwo;
 let chapterTwoStart;
+let chapterThree;
+let chapterThreeStart;
+let chapterFour;
+let chapterFourStart;
+let chapterFive;
+let chapterFiveStart;
+let sandbox;
+let sandboxStart;
 let pendingReveal = null;
 let animations = [];
 
@@ -98,24 +121,32 @@ function makeNavigation() {
     return button;
   });
   const items = navButtons.map(button => button.parentElement);
-  $('page-links').replaceChildren(...items.slice(0, chapterTwoStart));
-  $('chapter-two-links').replaceChildren(...items.slice(chapterTwoStart));
-  $('chapter-two-links').style.setProperty('--chapter-pages', pages.length - chapterTwoStart);
+  const starts = [...chapterStarts(), pages.length];
+  chapterMenu.forEach(({ list }, index) => {
+    const section = items.slice(starts[index], starts[index + 1]);
+    $(list).replaceChildren(...section);
+    $(list).style.setProperty('--chapter-pages', section.length);
+  });
+}
+
+function chapterStarts() {
+  return [0, chapterTwoStart, chapterThreeStart, chapterFourStart, chapterFiveStart, sandboxStart];
 }
 
 function renderNavigation() {
   visible('page-nav', furthest > 0);
   const page = pages[pageIndex];
-  const inTwo = page.chapter === 2;
-  visible('chapter-two-navigation', furthest >= chapterTwoStart);
-  text('page-position', inTwo ? '' : page.caption ?? page.shortLabel);
-  text('chapter-two-position', inTwo ? page.caption ?? page.shortLabel : '');
+  const starts = chapterStarts();
+  chapterMenu.forEach(({ menu, position }, index) => {
+    visible(menu, furthest >= starts[index]);
+    text(position, (page.chapter ?? 1) === index + 1 ? page.caption ?? page.shortLabel : '');
+  });
   navButtons.forEach((button, index) => {
     const reached = index <= furthest;
     const current = index === pageIndex;
     button.disabled = !reached;
     button.title = reached ? pages[index].shortLabel : '尚未到达';
-    const chapterIndex = index < chapterTwoStart ? index : index - chapterTwoStart;
+    const chapterIndex = index - starts[(pages[index].chapter ?? 1) - 1];
     button.setAttribute('aria-label', `第 ${chapterIndex + 1} 页，${button.title}`);
     if (current) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
@@ -239,19 +270,24 @@ function renderMarket() {
 
 function renderPage(withMotion) {
   const page = pages[pageIndex];
-  const inTwo = page.chapter === 2;
-  visible('theatre', !inTwo && !['prediction', 'market', 'lesson'].includes(page.kind));
+  const chapter = page.chapter ?? 1;
+  visible('theatre', chapter === 1 && !['prediction', 'market', 'lesson'].includes(page.kind));
   visible('market-prediction', page.kind === 'prediction');
   visible('observatory', page.kind === 'market');
   visible('lesson', page.kind === 'lesson');
-  visible('chapter-two', inTwo);
+  visible('chapter-two', chapter === 2);
+  visible('chapter-three', chapter === 3);
+  visible('chapter-four', chapter === 4);
+  visible('chapter-five', chapter === 5);
+  visible('chapter-finale', chapter === 6);
   visible('masthead', page.kind !== 'cover');
-  text('chapter-heading', inTwo ? '第二章：公示牌' : '第一章：陌生人的集市');
+  text('chapter-heading', chapterMenu[chapter - 1].title);
   renderNavigation();
   $('main').scrollTop = 0;
   window.scrollTo(0, 0);
-  if (inTwo) {
-    chapterTwo.render(page, pageIndex < furthest);
+  if (chapter !== 1) {
+    const controller = [chapterTwo, chapterThree, chapterFour, chapterFive, sandbox][chapter - 2];
+    controller.render(page, pageIndex < furthest);
     return;
   }
   if (page.kind === 'prediction') {
@@ -359,14 +395,93 @@ function prepareChapterTwo() {
   });
   chapterTwo = instance;
   pages = [...pages.slice(0, chapterTwoStart), ...instance.pages];
+  chapterThreeStart = pages.length;
+  prepareChapterThree();
+}
+
+function prepareChapterThree() {
+  chapterThree = createChapterThree({
+    root: $('chapter-three'), random: randomForStory(), advance: () => advance(),
+    restart: restartChapterThree, focus, balanceFromChapterTwo: () => chapterTwo.balance,
+  });
+  pages = [...pages.slice(0, chapterThreeStart), ...chapterThree.pages];
+  chapterFourStart = pages.length;
+  prepareChapterFour();
+}
+
+function prepareChapterFour() {
+  chapterFour = createChapterFour({
+    root: $('chapter-four'), advance: () => advance(), rewind: rewindChapterFour,
+    restart: restartChapterFour, focus,
+  });
+  pages = [...pages.slice(0, chapterFourStart), ...chapterFour.pages];
+  chapterFiveStart = pages.length;
+  prepareChapterFive();
+}
+
+function prepareChapterFive() {
+  chapterFive = createChapterFive({
+    root: $('chapter-five'), advance: () => advance(), focus,
+    rewind(index) {
+      prepareSandbox();
+      makeNavigation();
+      rewindStory(chapterFiveStart + index);
+    },
+  });
+  pages = [...pages.slice(0, chapterFiveStart), ...chapterFive.pages];
+  sandboxStart = pages.length;
+  prepareSandbox();
+}
+
+function prepareSandbox() {
+  sandbox = createSandbox({
+    root: $('chapter-finale'), advance: () => advance(), focus, restartGame: reset,
+    rewind: index => rewindStory(sandboxStart + index),
+  });
+  pages = [...pages.slice(0, sandboxStart), ...sandbox.pages];
+}
+
+function rewindStory(index) {
+  furthest = index;
+  const chapter = pages[index].chapter ?? 1;
+  for (const { menu } of chapterMenu.slice(chapter - 1)) $(menu).open = false;
+  goTo(index);
+}
+
+function rewindChapterFour(index) {
+  prepareChapterFive();
+  makeNavigation();
+  rewindStory(chapterFourStart + index);
+}
+
+function restartChapterFive() {
+  prepareChapterFive();
+  makeNavigation();
+  rewindStory(chapterFiveStart);
+}
+
+function restartSandbox() {
+  prepareSandbox();
+  makeNavigation();
+  rewindStory(sandboxStart);
+}
+
+function restartChapterFour() {
+  prepareChapterFour();
+  makeNavigation();
+  rewindStory(chapterFourStart);
+}
+
+function restartChapterThree() {
+  prepareChapterThree();
+  makeNavigation();
+  rewindStory(chapterThreeStart);
 }
 
 function restartChapterTwo() {
   prepareChapterTwo();
-  furthest = chapterTwoStart;
-  $('chapter-two-navigation').open = false;
   makeNavigation();
-  goTo(chapterTwoStart);
+  rewindStory(chapterTwoStart);
 }
 
 function reset() {
@@ -380,8 +495,7 @@ function reset() {
   prediction = null;
   furthest = 0;
   resetMarket();
-  $('chapter-navigation').open = false;
-  $('chapter-two-navigation').open = false;
+  for (const { menu } of chapterMenu) $(menu).open = false;
   makeNavigation();
   const count = market.agents.length;
   text('prediction-intro', `开市时有 ${count} 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。`);
@@ -392,12 +506,18 @@ function reset() {
 $('start').addEventListener('click', () => advance());
 $('next').addEventListener('click', () => advance());
 $('reset').addEventListener('click', () => {
-  if (pages[pageIndex].chapter === 2) restartChapterTwo();
+  if (pages[pageIndex].chapter === 6) restartSandbox();
+  else if (pages[pageIndex].chapter === 5) restartChapterFive();
+  else if (pages[pageIndex].chapter === 4) restartChapterFour();
+  else if (pages[pageIndex].chapter === 3) restartChapterThree();
+  else if (pages[pageIndex].chapter === 2) restartChapterTwo();
   else reset();
 });
-for (const id of ['chapter-navigation', 'chapter-two-navigation']) {
-  $(id).querySelector('summary').addEventListener('click', () => {
-    if (!$(id).open) $(id === 'chapter-navigation' ? 'chapter-two-navigation' : 'chapter-navigation').open = false;
+for (const { menu } of chapterMenu) {
+  $(menu).querySelector('summary').addEventListener('click', () => {
+    if (!$(menu).open) {
+      for (const other of chapterMenu) if (other.menu !== menu) $(other.menu).open = false;
+    }
   });
 }
 $('ship').addEventListener('click', () => choose(SHIP));
