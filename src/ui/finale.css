@@ -17,6 +17,10 @@
 .finale-challenge > p, .finale-facts, .finale-note { line-height: 1.5; }
 .finale-facts { font-size: 13px; font-variant-numeric: tabular-nums; }
 .finale-note { color: var(--muted); font-size: 12px; }
+.recorder-key, .consensus-checks { margin: 6px 0; padding-inline-start: 1.4em; font-size: 13px; line-height: 1.6; }
+.consensus-checks [data-met="false"] { font-weight: 650; color: #773e31; }
+.consensus-checks [data-met="true"] { color: #314c3c; }
+.show-probability-change tr > :nth-child(3), .show-share-change tr > :nth-child(2) { background: #eee0c5; }
 .finale-choice-tray { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .finale-choice-tray [aria-pressed="true"] { background: #364c43; color: #f6eddf; }
 .finale-profile {
@@ -71,6 +75,7 @@
   color: #293d33; background: #f1e8d1; border: 1px solid #a09879; font-size: 11px;
 }
 .finale-pages li:nth-child(2) { border-color: #936146; color: #69382c; font-weight: 700; }
+.finale-branch[data-winner="true"] .finale-pages li:nth-child(2) { outline: 2px solid currentColor; border-radius: 50%; }
 .sandbox-intro { margin-top: 15px; }
 .sandbox-intro .finale-number { max-width: 32em; }
 .sandbox-groups {

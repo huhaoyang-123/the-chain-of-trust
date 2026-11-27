@@ -4,10 +4,13 @@ import {
   stoneRemainder, trialConsensus,
 } from '../simulation/consensus.js';
 import { button, element, image } from '../ui/noticeboard.js';
+import { chartGuide } from '../ui/chart-guide.js';
 import { checkField, choiceTray, countsChart, ledgerTable, percent, rangeField, signed, storyFrame, storyText, thresholdChart } from '../ui/finale.js';
 
 const names = ['老算盘', '懒书生', '袖中人'];
-const labels = ['诚实', '偷懒', '私藏', '场外'];
+const labels = [...names, '未入场'];
+const strategyNotes = ['逐页核验，再公开交账。', '照抄前一页，能省工，但会漏验。', '先藏起写好的页，攒到领先再一起亮出。'];
+const seatCounts = row => [...recorderTypes.map(type => row.counts[type]), row.counts.out];
 const rulesCopy = [
   '每季从商人交易的 44 枚收益里给六页账付报酬。记账人要先备足两倍罚没额，钱袋轻的人便进不来。',
 ];
@@ -31,7 +34,10 @@ const pages = [
   step('people', '三种记账人'),
   step('rewards', '报酬与罚没'),
   step('threshold', '袖中人的拐点'),
-  scene('大庄家', text['5-5'].slice(0, 2), '试试单号上限 →', 'patron'),
+  {
+    ...scene('大庄家', text['5-5'].slice(0, 2), '试试单号上限 →', 'patron'),
+    hint: '按现有规矩，第一季他手里有全镇一成的记账工作量。往后每季雇人，这个份额会变。「改写之夜」会逐季记下他实际掌握多少。',
+  },
   step('names', '三个新面孔'),
   step('setup', '等多少页才算数'),
   step('race', '改写之夜'),
@@ -56,6 +62,33 @@ function shareStory(share) {
   return storyText(text['5-5'][share >= 0.2 ? 2 : 1]);
 }
 
+function forkPayment(key, won) {
+  if (key === 'public') return won ? '付款页保留在正式账上' : '这张付款页随原账被替换';
+  return won ? '正式账采用此页，大单付款被省略' : '这张省略付款的页未被采用';
+}
+
+function markConsensusStatus(status, outcome, preview) {
+  const last = outcome.record.at(-1);
+  const facts = [
+    ['security', '末三季的大单都要保留付款'],
+    ['smallOrders', `每季小单 ${outcome.smallCompleted}／12 笔，至少留下 10 笔`],
+    ['activeSeats', `末季入场 ${last.participants} 席，至少 8 席`],
+    ['honestShare', `末季老算盘 ${last.counts.honest}／${last.participants} 席，至少占一半`],
+    ['merchantIncome', `末季商人每季净收益 ${signed(last.merchantNet)} 枚，须大于零`],
+  ];
+  const title = preview
+    ? outcome.passed ? '满足要求，可以通关' : '未满足要求'
+    : outcome.passed ? '已通关' : '未通关';
+  status.dataset.result = outcome.passed ? 'pass' : 'fail';
+  const list = element('ul', '', 'consensus-checks');
+  for (const [key, detail] of facts) {
+    const item = element('li', `${outcome.checks[key] ? '达标' : '未达标'} · ${detail}`);
+    item.dataset.met = String(outcome.checks[key]);
+    list.append(item);
+  }
+  status.replaceChildren(element('strong', title), list);
+}
+
 export function createChapterFive({ root, advance, rewind, focus }) {
   let current;
   let draft = { ...ledgerDefaults, reward: 1, penalty: 0 };
@@ -67,6 +100,7 @@ export function createChapterFive({ root, advance, rewind, focus }) {
   let aliasDemo = false;
   let run = null;
   let through = 0;
+  const thresholdGuide = {};
 
   const next = label => button(label, advance);
   const frame = options => storyFrame(root, 'ledger-title', options);
@@ -116,9 +150,26 @@ export function createChapterFive({ root, advance, rewind, focus }) {
   }
 
   function rewardPanel(forAttack = false) {
-    const extra = element('div', '', 'finale-workbench');
+    const extra = element('div');
+    extra.id = forAttack ? 'consensus-preview-guide' : 'recorder-reward-guide';
+    const workbench = element('div', '', 'finale-workbench');
     const fields = element('div', '', 'finale-fields');
     const report = element('div', '', 'finale-live');
+    const preflight = element('div', '', 'feedback-note');
+    preflight.setAttribute('role', 'status');
+    const strategyKey = element('ul', '', 'recorder-key');
+    names.forEach((name, index) => {
+      const line = element('li');
+      line.append(element('strong', name), document.createTextNode(` · ${strategyNotes[index]}`));
+      strategyKey.append(line);
+    });
+    let guide;
+    let preview;
+    let last;
+    let chart;
+    let seatFacts;
+    let smallOrders;
+    let probabilities;
     const disabled = Boolean(run);
     const ranges = [
       { key: 'reward', label: '每页报酬', min: 1, max: 10, unit: '铜币' },
@@ -128,46 +179,67 @@ export function createChapterFive({ root, advance, rewind, focus }) {
       { key: 'small', label: '小单确认', min: 1, max: 8, unit: '页' },
       { key: 'large', label: '大单确认', min: 1, max: 12, unit: '页' },
     );
-    function draw() {
-      const preview = forAttack ? trialConsensus(draft, initialSelfish) : null;
+    function draw(changed) {
+      preview = forAttack ? run ?? trialConsensus(draft, initialSelfish) : null;
       const records = preview?.record ?? simulateRecorders(draft, initialSelfish);
-      const last = records.at(-1);
+      last = records.at(-1);
+      chart = countsChart('每季记账席位', records, labels, seatCounts);
+      seatFacts = element('p', `末季入场 ${last.participants}/${recorders} 人 · 前四席占 ${percent(last.concentration)} · 商人每季净收益 ${signed(last.merchantNet)} 铜币`, 'finale-facts');
       const panels = [
-        countsChart('每季记账席位', records, labels, row => [...recorderTypes.map(type => row.counts[type]), row.counts.out]),
-        element('p', `末季入场 ${last.participants}/${recorders} 人 · 前四席占 ${percent(last.concentration)} · 商人每季净收益 ${signed(last.merchantNet)} 铜币`, 'finale-facts'),
-        element('p', keeperNote(last), 'chapter-prose'),
+        chart, seatFacts, element('p', keeperNote(last), 'chapter-prose'),
       ];
       if (preview) {
-        panels.push(
-          element('p', `每季 12 笔小单里预计留下 ${preview.smallCompleted} 笔。`, 'finale-facts'),
-          ledgerTable('各季大单改写概率', ['季度', '同一主人份额', '最终追过的概率'],
-            preview.rounds.map(round => [`第 ${round.quarter} 季`, percent(round.share), percent(round.chance)])),
-        );
+        markConsensusStatus(preflight, preview, !run);
+        smallOrders = element('p', `每季 12 笔小单里预计留下 ${preview.smallCompleted} 笔。`, 'finale-facts');
+        probabilities = ledgerTable('各季大单改写概率', ['季度', '同一主人份额', '最终追过的概率'],
+          preview.rounds.map(round => [`第 ${round.quarter} 季`, percent(round.share), percent(round.chance)]));
+        if (changed === 'small') smallOrders.classList.add('metric-change');
+        if (changed === 'large') probabilities.classList.add('show-probability-change');
+        if (changed === 'realCost' || changed === 'penalty') probabilities.classList.add('show-share-change');
+        panels.push(smallOrders, probabilities);
       }
+      if (!preview && changed) (changed === 'reward' ? seatFacts : chart).classList.add('metric-change');
       report.replaceChildren(...panels);
+      guide?.update();
     }
     for (const { key, ...spec } of ranges) {
       fields.append(rangeField({
         ...spec, id: `ledger-${key}`, value: draft[key], disabled,
-        onChange: value => { draft[key] = value; draw(); },
+        onChange: value => { draft[key] = value; draw(key); },
       }));
     }
     if (forAttack) {
       fields.append(checkField({
         id: 'backed-work', label: '每份记账权缴纳真实成本', checked: draft.realCost, disabled,
-        onChange: checked => { draft.realCost = checked; draw(); },
+        onChange: checked => { draft.realCost = checked; draw('realCost'); },
       }), checkField({
         id: 'alias-cap', label: '单号最多占两成', checked: draft.cap, disabled,
-        onChange: checked => { draft.cap = checked; draw(); },
+        onChange: checked => { draft.cap = checked; draw('cap'); },
       }));
     }
+    if (forAttack) fields.append(preflight);
+    else extra.append(strategyKey);
+    workbench.append(fields, report);
+    extra.append(workbench);
     draw();
-    extra.append(fields, report);
+    guide = chartGuide(extra, forAttack ? [
+      { target: () => probabilities, text: () => {
+        const lastRound = preview.rounds.at(-1);
+        return `先读「同一主人份额」一列。第 5 季，大庄家手里有 ${percent(lastRound.share)} 的记账工作量。拆成几个名字仍归同一个人，给每份工作加真实成本才可能改动这一列。`;
+      } },
+      { target: () => probabilities, text: () => `大单要等 ${draft.large} 页。份额低于一半时，多等几页会让对方更难从后面追上；达到一半时，本实验中最终追过的概率仍是 100%。` },
+      { target: () => smallOrders, text: () => `小单要等 ${draft.small} 页，每季预计留下 ${preview.smallCompleted} 笔。至少要留下 10 笔，且末三季的大单要守住。再到滑杆旁核对名额、老算盘占比和商人净收益。` },
+    ] : [
+      { target: () => fields, anchor: () => workbench, text: () => `先看谁能进场。罚没设为 ${draft.penalty} 枚，记账保证金就是 ${draft.penalty * 2} 枚，拿不出保证金的人留在场外。` },
+      { target: () => chart, text: () => `沿季度读色块，图例就是刚见过的三种人。末季有 ${last.participants} 人入场、${last.counts.out} 人留在场外，前四席占 ${percent(last.concentration)}。` },
+      { target: () => seatFacts, text: () => `每页报酬 ${draft.reward} 枚。有人记账时，一季六页共付 ${draft.reward * 6} 枚，商人每季记账后净收益是 ${signed(last.merchantNet)} 枚。` },
+    ]);
     return extra;
   }
 
   function threshold() {
     const extra = element('div', '', 'finale-challenge');
+    extra.id = 'sleeve-threshold-guide';
     const report = element('div', '', 'finale-live');
     const picks = [{ id: 'four-sleeves', label: '从四席开场' }, { id: 'eight-sleeves', label: '从八席开场' }];
     function select(id) {
@@ -184,12 +256,20 @@ export function createChapterFive({ root, advance, rewind, focus }) {
       const score = recorderScores(draft, count / recorders);
       return score.sleeve - score.honest;
     });
-    report.append(thresholdChart(difference, 8));
-    report.append(ledgerTable('固定报酬与罚没 · 每页预期净收益', ['袖中席位', '诚实', '私藏', '私藏差额'], comparison));
-    report.append(countsChart('同一组规则从不同人数起步', simulateRecorders(draft, initialSelfish), labels,
-      row => [...recorderTypes.map(type => row.counts[type]), row.counts.out]));
+    const line = thresholdChart(difference, 8);
+    const scores = ledgerTable('固定报酬与罚没 · 每页预期净收益', ['袖中人席位', '老算盘', '袖中人', '袖中人多赚'], comparison);
+    const record = simulateRecorders(draft, initialSelfish);
+    const seats = countsChart('同一组规则从不同人数起步', record, labels, seatCounts);
+    const start = record[0].counts.sleeve;
+    const finish = record.at(-1).counts.sleeve;
+    report.append(line, scores, seats);
     extra.append(choiceTray(picks, picks[initialSelfish === 4 ? 0 : 1].id, run ? () => {} : select), report);
     if (run) for (const control of extra.querySelectorAll('button')) control.disabled = true;
+    chartGuide(extra, [
+      { target: () => line, text: () => '横轴是 24 席都入场时袖中人的人数，纵轴是袖中人每页比老算盘多赚多少。虚线标出本实验设的三分之一拐点。' },
+      { target: () => scores, text: () => `保持报酬与罚没不变，从 7 席到 8 席，袖中人比老算盘每页多赚的差额从 ${signed(difference[7].toFixed(2))} 变为 ${signed(difference[8].toFixed(2))} 枚。跨过三分之一，藏下的账更容易成批亮出来。` },
+      { target: () => seats, text: () => `现在从 ${initialSelfish} 个候选名额开场，保证金筛过后实有 ${start} 位袖中人，到末季变为 ${finish} 位。只换四席或八席开场，就能对照同一套规则下的人数变化。` },
+    ], thresholdGuide);
     frame({
       title: current.shortLabel, lines: text['5-4'].slice(0, 1).concat(
         '长老把第八根木签放进袖里。三分之一是这次试验的拐点。你可以换一个开场人数，看看它会怎样长下去。'),
@@ -227,11 +307,14 @@ export function createChapterFive({ root, advance, rewind, focus }) {
     ]) {
       const card = element('div', '', 'finale-branch');
       card.dataset.winner = String(key === (round.success ? 'private' : 'public'));
-      card.append(element('h3', `${heading} · ${chain.length} 页`), element('p', chain[1].content));
+      const won = card.dataset.winner === 'true';
+      card.append(element('h3', `${heading} · ${chain.length} 页${won ? ' · 采用' : ''}`),
+        element('p', forkPayment(key, won)));
       const strip = element('ol', '', 'finale-pages');
       for (const [index, page] of chain.entries()) {
         const leaf = element('li', index === 1 ? (key === 'public' ? '款' : '空') : String(index + 1));
         leaf.title = page.content;
+        if (index === 1) leaf.setAttribute('aria-label', forkPayment(key, won));
         strip.append(leaf);
       }
       card.append(strip);
@@ -260,11 +343,14 @@ export function createChapterFive({ root, advance, rewind, focus }) {
 
   function resultPage() {
     const extra = element('div', '', 'finale-challenge');
+    const status = element('div', '', 'feedback-note');
+    markConsensusStatus(status, run, false);
+    extra.append(status);
     extra.append(ledgerTable('这次五季的付款记录', ['季度', '庄家份额', '结算'], run.rounds.map(round =>
       [`第 ${round.quarter} 季`, percent(round.share), round.success ? '撤回' : '保留'])));
     const lines = [
       run.secure ? '末三季的钱安稳地留在账上。' : '末三季里，有人拿着已经划掉的那页回来讨说法。',
-      `小单每季留下 ${run.smallCompleted} / 12 笔，记账席位${run.stable ? '足以继续' : '还撑不住'}。过关须守住末三季、每季留下至少十笔小单，并维持至少八席、半数诚实和正的商人收益。`,
+      `每季 12 笔小单里留下了 ${run.smallCompleted} 笔，记账席位${run.stable ? '足以继续' : '还撑不住'}。`,
     ];
     const controls = [button('重定记账规矩', () => {
       run = null;
@@ -276,6 +362,7 @@ export function createChapterFive({ root, advance, rewind, focus }) {
   }
 
   function render(page) {
+    if (page !== current) thresholdGuide.index = -1;
     current = page;
     switch (page.kind) {
       case 'puzzle': puzzle(); break;
@@ -298,7 +385,7 @@ export function createChapterFive({ root, advance, rewind, focus }) {
         break;
       case 'race': race(); break;
       case 'result': resultPage(); break;
-      default: frame({ ...page, controls: [next(page.next)] });
+      default: frame({ ...page, extra: page.hint ? element('p', page.hint, 'feedback-note') : undefined, controls: [next(page.next)] });
     }
     focus('ledger-title');
   }

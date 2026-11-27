@@ -7,6 +7,7 @@ import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.
 import { advanceSeal, inspectSeal, sealDemo } from '../simulation/seal.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { initialMetrics } from '../ui/observatory.js';
+import { chartGuide } from '../ui/chart-guide.js';
 import { markTradeChoice, formatWalletDelta } from '../ui/motion.js';
 import { button, compareMarkets, element, marketScene, publicBoard, showSeals } from '../ui/noticeboard.js';
 
@@ -64,6 +65,7 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
   let market = opening.market;
   const transactions = [];
   let comparison = openComparison();
+  const comparisonGuide = {};
   let inkChoice = null;
   let seal;
   let sealAnalysis;
@@ -181,10 +183,19 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
     const currentNote = quarter
       ? seasonStory[quarter].replace(/^\*\*(第 . 季)\*\*：/, '$1 · ')
       : '两个集市各有 20 人。开局和每轮配对相同，区别在于能看见哪一段交易记录。';
+    const [privateSide, publicSide] = comparison.map(side => side.records);
+    const view = compareMarkets(privateSide, publicSide);
+    chartGuide(view.block, [
+      { target: () => view.change, text: () => '两边各有 20 人，开市时策略人数相同，每轮配对也相同。推进一季，比较同一季的成绩。' },
+      { target: () => view.comparison, text: () => '想象一个从未和你交易的人。私下记录里，你手里没有他的记录；公示牌上，却能看见他上次给别人的是货还是石头。会参考记录的商人就可能改换这一笔的选择。' },
+      { target: () => view.change, text: () => quarter
+        ? `这里把两边的第 ${quarter} 季对齐了。先比这一季出手时有多少次发货，再看季末模仿之后，哪一类人数动得最多。`
+        : '推进第一季后，这里会报出两边发货率的差，以及人数变化最大的一类商人。下方账页保留每季的数据。' },
+    ], comparisonGuide);
     frame({
       title: '两种记录的集市',
       lines: [currentNote],
-      extra: compareMarkets(...comparison.map(side => side.records)),
+      extra: view.block,
       controls: [
         button('下一季度', () => runComparison(quarter + 1), { id: 'comparison-step', disabled: historical || finished }),
         button('快进到第四季', () => runComparison(LAST_SEASON), { disabled: historical || finished }),
@@ -306,6 +317,7 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
     pages,
     get balance() { return market.agents[0].wallet; },
     render(page, past) {
+      if (page !== current) comparisonGuide.index = -1;
       current = page;
       historical = past;
       paint();

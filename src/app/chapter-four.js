@@ -42,6 +42,7 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
   let draft = sealCabinet({});
   let trial = null;
   let run = null;
+  const workbenchGuide = {};
 
   const next = (label, options) => button(label, advance, options);
 
@@ -98,11 +99,14 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
 
   function rulesPage() {
     const locked = Boolean(run);
+    const tools = element('div');
+    tools.append(element('p', '封柜前可先试刻。要过关，五季财富须每季增长，等不到另一包的货不能一直锁着，布商的绸缎也不能被石头换走。', 'feedback-note'));
+    tools.append(workbench({ rules: run?.rules ?? draft, trial, locked, onRule: editRule, onTrial: tryTrade, guideState: workbenchGuide }));
     frame({
       title: '柜门上的字',
       lines: [locked ? `封条内刻着：${ruleName(run.rules)}。这只柜按原字行事。` :
         '长老把三块薄铁片搁在你面前。“先试。贴封条以前，刻错的字还来得及换。”', feeWords],
-      extra: workbench({ rules: run?.rules ?? draft, trial, locked, onRule: editRule, onTrial: tryTrade }),
+      extra: tools,
       controls: [locked ? next('回看封条 →') : button('部署并封柜', deploy)],
     });
   }
@@ -140,9 +144,16 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
       ];
       if (rules.forfeiture) lines.push('柜脚又响了一声。另一头押下的三枚铜币，落进了布商那一格。');
     }
+    const extra = element('div');
+    const challenge = element('p', revealed
+      ? run.guardedOrder ? '挑战二已守住 · 石头未能交割，绸缎原卷退回。' : '挑战二失守 · 石头换走了布商的绸缎。'
+      : '挑战二 · 遇到石头时，要阻止交割，让布商保住绸缎。', 'feedback-note');
+    if (revealed) challenge.dataset.result = run.guardedOrder ? 'pass' : 'fail';
+    extra.append(challenge);
+    if (revealed) extra.append(orderReceipt(order));
     frame({
       title, lines, backdrop, sealed: true,
-      extra: revealed ? orderReceipt(order) : null,
+      extra,
       controls: [next(revealed ? '记下第四季的账 →' : rules.escrow ? '听柜门的动静 →' : '揭开包裹 →')],
     });
   }
@@ -152,9 +163,22 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
     const lines = [comments[run.verdict]];
     if (!run.guardedDelay) lines.push('还有人的货锁在里面。他们走到柜门前，总要再拽一下门环。');
     if (!run.guardedOrder) lines.push('下一回再有整车绸缎来，石台上的空子还在。');
-    const controls = [button('另铸一只铁柜', retry)];
-    if (run.verdict === 'passed') controls.push(next('读现实对照 →'));
-    frame({ title: '长老的评语', lines, extra: outcomeLedger(run, attempts), controls });
+    const passed = run.verdict === 'passed';
+    const status = element('div', '', 'feedback-note');
+    status.dataset.result = passed ? 'pass' : 'fail';
+    status.append(element('strong', passed ? '已通关 · 守住两次挑战，五季财富均增长。' : '未通关'));
+    if (!run.guardedDelay || !run.guardedOrder) {
+      const missing = [];
+      if (!run.guardedDelay) missing.push(`${run.quarters.at(-1).pending} 件货仍锁在柜里`);
+      if (!run.guardedOrder) missing.push('布商的绸缎被石头换走');
+      status.append(element('p', `本次规则过松 · ${missing.join('，')}。`));
+    }
+    const slow = run.quarters.find(season => season.net <= 0);
+    if (slow) status.append(element('p', `本次力钱过高 · 第 ${slow.quarter} 季收了 ${slow.fees} 枚，财富${slow.net ? `减少 ${-slow.net} 枚` : '持平'}。`));
+    const extra = outcomeLedger(run, attempts);
+    extra.prepend(status);
+    const controls = passed ? [next('读现实对照 →')] : [button('另铸一只铁柜', retry)];
+    frame({ title: '长老的评语', lines, extra, controls });
   }
 
   function paint() {
@@ -169,12 +193,18 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
         });
         break;
       case 'quarter': showQuarter(); break;
-      case 'delay':
+      case 'delay': {
+        const detail = run.delay.status === 'returned' ? `日落后 ${run.quarters[1].returned} 件货都退回了。`
+          : run.guardedDelay ? '另一包没来，先到的人把货带回，柜里没有冻结货。'
+            : `${run.quarters[1].pending} 件货一直锁在柜里。`;
+        const challenge = element('p', `挑战一 · 等不到另一包的货不能一直锁着。${run.guardedDelay ? '已守住' : '未守住'}，${detail}`, 'feedback-note');
+        challenge.dataset.result = run.guardedDelay ? 'pass' : 'fail';
         frame({
           title: '磨洋工', lines: waiting[run.delay.status], backdrop: 'shirker',
-          controls: [next('记下第二季的账 →')],
+          extra: challenge, controls: [next('记下第二季的账 →')],
         });
         break;
+      }
       case 'order': showOrder(false); break;
       case 'order-result': showOrder(true); break;
       case 'outcome': showOutcome(); break;
@@ -190,6 +220,7 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
   return {
     pages,
     render(page) {
+      if (page !== current) workbenchGuide.index = -1;
       current = page;
       paint();
       focus('cabinet-title');

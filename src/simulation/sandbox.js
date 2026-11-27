@@ -218,7 +218,15 @@ export function runSandbox(settings) {
     broker: attacks.length === 3 && attacks.every(({ fork }) => !fork.success) && operatingGain > 0,
     goods: history.some(quarter => quarter.refunded > 0) && final.frozen === 0 && operatingGain > 0,
   };
-  const ending = recent < 0.15 || operatingGain <= -opening.wealth / 2 ? 'collapse' :
-    recent >= 0.45 && operatingGain > 0 && final.frozen === 0 ? 'prosper' : 'quiet';
-  return { history, ending, operatingGain, passed: challenges[scenario], recent };
+  const endingChecks = {
+    tradeCollapsed: recent < 0.15,
+    wealthCollapsed: operatingGain <= -opening.wealth / 2,
+    tradeActive: recent >= 0.45,
+    profitable: operatingGain > 0,
+    noFrozenGoods: final.frozen === 0,
+  };
+  const { tradeCollapsed, wealthCollapsed, tradeActive, profitable, noFrozenGoods } = endingChecks;
+  const ending = tradeCollapsed || wealthCollapsed ? 'collapse' :
+    tradeActive && profitable && noFrozenGoods ? 'prosper' : 'quiet';
+  return { history, ending, endingChecks, operatingGain, passed: challenges[scenario], recent };
 }

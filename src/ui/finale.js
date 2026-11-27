@@ -168,7 +168,7 @@ export function wealthChart(records) {
 
 export function thresholdChart(values, mark) {
   const aria = values.map((value, index) => `${index} 席时差额 ${value.toFixed(2)} 铜币`).join('、');
-  return lineChart('私藏比诚实多赚多少 · 铜币/页', values, ['0 席', `${mark} 席`, '16 席'], aria, mark);
+  return lineChart('袖中人比老算盘多赚多少 · 铜币/页', values, ['0 席', `${mark} 席`, '16 席'], aria, mark);
 }
 
 export function choiceTray(labels, selected, onSelect) {
