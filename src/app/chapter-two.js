@@ -7,6 +7,7 @@ import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.
 import { advanceSeal, inspectSeal, sealDemo } from '../simulation/seal.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { initialMetrics } from '../ui/observatory.js';
+import { markTradeChoice, formatWalletDelta } from '../ui/motion.js';
 import { button, compareMarkets, element, marketScene, publicBoard, showSeals } from '../ui/noticeboard.js';
 
 const LAST_SEASON = 4;
@@ -71,7 +72,7 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
   let current;
   let historical = false;
 
-  function frame({ title, lines, scene, character, event, board, extra, controls, tradeWallet }) {
+  function frame({ title, lines, scene, character, event, board, extra, controls, tradeWallet, walletDelta }) {
     const nodes = [];
     if (scene || board) {
       const vista = element('div', '', board && scene ? 'notice-vista with-board' : 'notice-vista');
@@ -87,7 +88,13 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
     heading.id = 'notice-title';
     heading.tabIndex = -1;
     header.append(heading);
-    if (tradeWallet !== undefined) header.append(element('p', `${tradeWallet} 铜币`, 'notice-wallet'));
+    if (tradeWallet !== undefined) {
+      const purse = element('p', `${tradeWallet} 铜币`, 'notice-wallet');
+      const purseGroup = element('div', '', 'notice-wallet-group');
+      purseGroup.append(purse);
+      if (walletDelta !== undefined) purseGroup.append(element('span', formatWalletDelta(walletDelta), 'wallet-delta'));
+      header.append(purseGroup);
+    }
     article.append(header);
     for (const line of lines) {
       if (line) article.append(element('p', line, 'chapter-prose'));
@@ -102,13 +109,18 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
 
   const next = label => button(label, advance);
 
-  function choose(merchant, round, move) {
-    if (!isActive() || current.kind !== 'trade' || transactions[round]) return;
+  async function choose(page, move, control) {
+    const { merchant, round } = page;
+    if (!isActive() || current !== page || transactions[round]) return;
     const before = market;
     const settled = settleTrade(before, PLAYER_ID, merchant.id, move);
     market = settled.market;
     transactions[round] = { before, market, event: settled.event };
-    advance();
+    markTradeChoice(control.parentElement, control);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && typeof control.animate === 'function') {
+      await control.animate([{ opacity: .76 }, { opacity: 1 }], { duration: 250 }).finished.catch(() => {});
+    }
+    if (isActive() && current === page && control.isConnected) advance();
   }
 
   function tradePage(page) {
@@ -127,8 +139,8 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
         ...view,
         lines: [crowdReaction(noticeMarks(snapshot, PLAYER_ID)), ...meetingLines(merchant, snapshot)],
         controls: saved ? [next('查看揭晓 →')] : [
-          button('发货', () => choose(merchant, round, SHIP)),
-          button('发石头', () => choose(merchant, round, STONE)),
+          button('发货', event => choose(page, SHIP, event.currentTarget)),
+          button('发石头', event => choose(page, STONE, event.currentTarget)),
         ],
       });
       return;
@@ -137,11 +149,12 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
     const [player, other] = event.traders;
     const shown = { ...event, traders: [player, { ...other, cargoImage: merchant.cargoImage }] };
     const discovery = other.move === SHIP ? merchant.cargo : '石头';
-    const payment = element('p', `包裹里是${discovery}。你 ${coinChange(player.delta)} 铜币，对方 ${coinChange(other.delta)} 铜币。双方各添了一格。`, 'trade-result');
+    const payment = element('p', `你选择了${player.move === SHIP ? '发货' : '发石头'}。包裹里是${discovery}。你 ${coinChange(player.delta)} 铜币，对方 ${coinChange(other.delta)} 铜币。双方各添了一格。`, 'trade-result');
     payment.setAttribute('role', 'status');
     frame({
       ...view,
       event: shown,
+      walletDelta: player.delta,
       lines: [resultLine(merchant, event)],
       extra: payment,
       controls: [next(round === 5 ? '听长老推演 →' : '下一位 →')],

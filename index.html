@@ -46,7 +46,7 @@
             <div class="story-meta">
               <h2 id="scene-title" tabindex="-1"></h2>
               <div class="wallet" id="wallet" hidden>
-                <img src="/assets/level-one/coin.webp" alt=""><span id="player-wallet">10</span><span>铜币</span>
+                <img src="/assets/level-one/coin.webp" alt=""><span id="player-wallet">10</span><span>铜币</span><span id="wallet-delta" class="wallet-delta" hidden></span>
               </div>
             </div>
             <div id="narration">
@@ -100,6 +100,7 @@
               <button class="text-button ink-button" id="reset-market" type="button" disabled>重置推演</button>
             </div>
           </header>
+          <div id="market-guide"></div>
           <p class="market-note">每轮随机配对。季末各人随机看一位同行的账，若对方当季赚得更多，就学他的做法。你在石台前的五笔交易另记。</p>
           <div class="prediction-note" id="prediction-feedback" tabindex="-1" role="group" aria-labelledby="prediction-heading" aria-describedby="prediction-result">
             <h3 id="prediction-heading"></h3>
@@ -111,6 +112,12 @@
             <div><span>本季净收益</span><strong id="income-value">—</strong></div>
             <div><span>市场总财富</span><strong id="wealth-value"></strong><small> 铜币</small></div>
           </div>
+          <figure class="strategy-figure">
+            <figcaption>各种策略人数 <small>每个格子是一位商人</small></figcaption>
+            <ul class="strategy-legend" id="strategy-legend"></ul>
+            <p class="season-movement" id="season-movement" role="status"></p>
+            <div id="strategy-history" class="strategy-history"></div>
+          </figure>
           <div class="season-vignette" id="season-vignette" data-quarter="0">
             <img src="/assets/level-one/dawn.webp" alt="">
             <div aria-live="polite">
@@ -122,11 +129,6 @@
             <figure><figcaption>发货率 <small>发货动作占双方全部动作的比例</small></figcaption><ol class="chart chart-rate" id="rate-chart" aria-label="各季度发货率"></ol></figure>
             <figure><figcaption>市场总财富 <small>累计钱包余额 · 从 0 铜币起绘制</small></figcaption><ol class="chart chart-wealth" id="wealth-chart" aria-label="各季度累计总财富"></ol></figure>
           </div>
-          <figure class="strategy-figure">
-            <figcaption>各种策略人数 <small>季末模仿之后</small></figcaption>
-            <ul class="strategy-legend" id="strategy-legend"></ul>
-            <div id="strategy-history" class="strategy-history"></div>
-          </figure>
           <details class="season-data" id="season-ledger">
             <summary>查看各季账目</summary>
             <div class="table-scroll" tabindex="0" role="region" aria-label="各季度市场账目">
@@ -147,6 +149,7 @@
         </section>
 
         <section class="lesson paper" id="lesson" aria-labelledby="lesson-title" hidden>
+          <div class="reflection-banner"><img src="/assets/level-one/dusk.webp" alt=""></div>
           <p class="section-label">第一章 · 现实对照</p>
           <h2 id="lesson-title" tabindex="-1">为什么交易需要信任？</h2>
           <p id="reality-copy"></p>
@@ -159,6 +162,8 @@
         <section id="chapter-finale" aria-labelledby="sandbox-title" hidden></section>
       </main>
       <nav id="page-nav" class="page-nav" aria-label="本章页面" hidden>
+        <button class="chapter-arrow" id="chapter-prev" type="button" aria-label="查看上一章目录">‹</button>
+        <button class="chapter-arrow" id="chapter-next" type="button" aria-label="查看下一章目录">›</button>
         <details id="chapter-navigation" class="chapter-navigation">
           <summary>
             <span class="chapter-nav-title"><small>第一章</small> 陌生人的集市</span>

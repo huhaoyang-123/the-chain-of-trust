@@ -13,11 +13,11 @@ test('predicts the strategy with the most merchants, including tied leaders', ()
   };
   const final = { quarter: SEASONS, counts };
   const correct = predictionFeedback(final, STRATEGIES.RECIPROCATE);
-  assert.equal(correct.heading, '猜中了');
+  assert.equal(correct.heading, '猜中了！');
   assert.match(correct.copy, /「骗子」、「以牙还牙」各有 5 人，并列第一/);
 
   const incorrect = predictionFeedback(final, STRATEGIES.GRUDGE);
-  assert.equal(incorrect.heading, '这次没猜中');
+  assert.equal(incorrect.heading, '这次猜错了');
   assert.match(incorrect.copy, /「记仇者」在第六季末有 1 人/);
 
   const waiting = predictionFeedback({ quarter: SEASONS - 1, counts }, STRATEGIES.SHIP);

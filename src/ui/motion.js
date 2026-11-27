@@ -9,6 +9,16 @@ const entrance = {
   water: { enter: 'translateX(34px)', pose: 'translateY(2px) rotate(-1deg)' },
 };
 
+export function markTradeChoice(group, selected) {
+  for (const button of group.querySelectorAll('button')) {
+    button.toggleAttribute('data-chosen', button === selected);
+    if (selected) button.setAttribute('aria-disabled', 'true');
+    else button.removeAttribute('aria-disabled');
+  }
+}
+
+export const formatWalletDelta = value => `本笔 ${value > 0 ? '+' : ''}${String(value).replace('-', '−')}`;
+
 export function merchantArrival(merchant, id) {
   const { enter, pose } = entrance[id];
   return merchant.animate([

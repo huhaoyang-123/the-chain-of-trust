@@ -1,5 +1,6 @@
 import { SHIP } from '../simulation/trade.js';
 import { button, element, image } from './noticeboard.js';
+import { chartGuide } from './chart-guide.js';
 
 const signed = value => value > 0 ? `+${value}` : String(value).replace('-', '−');
 const showNumber = value => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value);
@@ -203,9 +204,33 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
   stats.setAttribute('aria-live', 'polite');
   const details = element('div', '', 'deposit-details');
   const graph = element('div', '', 'deposit-graph');
+  const guideEntry = element('div');
+  guideEntry.id = 'deposit-guide';
+  const signal = element('p', '', 'deposit-signal');
+  signal.setAttribute('role', 'status');
+  let hideSignal;
+  const changeLine = element('div', '', 'deposit-signal-space');
+  changeLine.append(signal);
   const controls = element('div', '', 'chapter-actions');
   controls.append(button(advanced ? '以这档押金结算 →' : '到夜里看看 →', finish));
-  lab.append(settings, feedback, stats, graph, details, controls);
+  lab.append(guideEntry, settings, changeLine, feedback, stats, graph, details, controls);
+  const guide = !advanced ? chartGuide(guideEntry, [
+    {
+      target: () => settings,
+      text: () => `先选一档押金。现在是 ${current.deposit} 铜币。每次拖动都会按同一批商人重算四季，短提示与刚才那一档比较。`,
+    },
+    {
+      target: () => stats,
+      text: () => {
+        const { admitted, blocked, attempts } = totals(results[current.deposit]);
+        return `这一档有 ${admitted} 位诚实新人能进场、${blocked} 位被挡在门外，换名行骗 ${attempts} 次。押金能增加作恶代价，也会挡住钱袋不够的新人。`;
+      },
+    },
+    {
+      target: () => graph,
+      text: () => `沿横轴看不同押金，沿纵轴看四季后的市场总财富。高亮点是当前档位，共 ${results[current.deposit].totalWealth} 铜币。试着往高档移动，看看挡住新人之后，财富曲线怎么变。`,
+    },
+  ]) : null;
 
   function redraw() {
     const { deposit, capture } = current;
@@ -225,14 +250,27 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
     const recent = [...details.children].map(child => child.open);
     details.replaceChildren(sampleLedger(run), sweepTable(results, deposit));
     Array.from(details.children).forEach((child, index) => { child.open = recent[index] ?? false; });
+    guide?.update();
   }
 
   range.addEventListener('input', () => {
+    const previous = current.deposit;
     current.deposit = Number(range.value);
+    if (previous === current.deposit) return;
+    const delta = results[current.deposit].totalWealth - results[previous].totalWealth;
+    signal.textContent = delta === 0 ? '集市财富持平' :
+      `集市财富${delta > 0 ? '增加' : '减少'} · ${signed(delta)} 铜币`;
+    signal.dataset.change = delta >= 0 ? 'up' : 'down';
+    signal.classList.add('shown');
+    clearTimeout(hideSignal);
+    hideSignal = setTimeout(() => { signal.classList.remove('shown'); signal.textContent = ''; }, 1200);
     onChange({ ...current });
     redraw();
   });
   select?.addEventListener('change', () => {
+    clearTimeout(hideSignal);
+    signal.classList.remove('shown');
+    signal.textContent = '';
     current.capture = Number(select.value);
     results = getResults(current.capture);
     onChange({ ...current });

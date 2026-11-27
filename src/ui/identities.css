@@ -10,6 +10,11 @@
   height: auto;
   aspect-ratio: 12 / 5;
 }
+.deposit-signal-space { min-height: 26px; display: grid; align-items: center; }
+.deposit-signal { margin: 0; opacity: 0; color: #365d49; font-size: 13px; font-weight: 700; transition: opacity .15s; }
+.deposit-signal.shown { opacity: 1; }
+.deposit-signal[data-change="down"] { color: #963c32; }
+@media (prefers-reduced-motion: reduce) { .deposit-signal { transition: none; } }
 .identity-stage[data-scene="river"] .notice-scenery { object-position: center 30%; }
 .identity-stage[data-scene="river-glance"] .notice-scenery { object-position: center 92%; }
 .identity-stage[data-scene="gate"] .notice-scenery { object-position: center 79%; }

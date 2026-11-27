@@ -103,13 +103,6 @@
   .finale-profile { max-width: 470px; }
   .sandbox-charts { gap: 14px; }
 }
-.page-nav:has(#chapter-five-navigation:not([hidden])) {
-  max-height: 39svh;
-  overflow-y: auto;
-}
-.page-nav:has(#chapter-five-navigation:not([hidden])) .chapter-navigation summary { min-height: 36px; }
-
 @media (min-width: 851px) {
   .finale-stage[data-scene="return"] { aspect-ratio: 3 / 1; }
-  .page-nav:has(#chapter-five-navigation:not([hidden])) .chapter-navigation summary { min-height: 29px; }
 }

@@ -28,7 +28,7 @@ function barChart(target, records, read, ceiling, format) {
   target.replaceChildren(...slots);
 }
 
-function drawStrategies(records) {
+function drawStrategies(records, animateChanges) {
   const legend = ids.map(id => {
     const item = document.createElement('li');
     const { label, mark } = strategyNames[id];
@@ -41,22 +41,30 @@ function drawStrategies(records) {
   });
   byId('strategy-legend').replaceChildren(...legend);
 
-  const rows = records.map(record => {
+  const rows = [...records].reverse().map(record => {
     const row = document.createElement('div');
+    row.dataset.quarter = record.quarter;
     const title = document.createElement('span');
     const strip = document.createElement('div');
     title.textContent = seasonName(record.quarter);
     strip.className = 'strategy-strip';
     strip.setAttribute('role', 'img');
     strip.setAttribute('aria-label', ids.map(id => `${strategyNames[id].label} ${record.counts[id]} 人`).join('，'));
-    for (const id of ids) {
-      for (let i = 0; i < record.counts[id]; i += 1) {
-        const chip = document.createElement('span');
-        chip.dataset.strategy = id;
-        chip.textContent = strategyNames[id].mark;
-        chip.setAttribute('aria-hidden', 'true');
-        strip.append(chip);
+    const animateRow = animateChanges && record === records.at(-1);
+    const changes = new Map(record.changes?.map(change => [change.merchantId, change]));
+    const peers = new Set(record.changes?.map(change => change.peerId));
+    for (const { id, strategy } of record.population) {
+      const chip = document.createElement('span');
+      chip.dataset.strategy = strategy;
+      chip.textContent = strategyNames[strategy].mark;
+      chip.setAttribute('aria-hidden', 'true');
+      const change = changes.get(id);
+      if (animateRow && peers.has(id)) chip.dataset.peer = '';
+      if (animateRow && change) {
+        chip.dataset.previous = strategyNames[change.from].mark;
+        chip.dataset.from = change.from;
       }
+      strip.append(chip);
     }
     row.append(title, strip);
     return row;
@@ -70,6 +78,7 @@ export function initialMetrics(market) {
   return {
     quarter: 0, shipmentRate: null, netIncome: null,
     totalWealth: market.agents.reduce((sum, merchant) => sum + merchant.wallet, 0), counts,
+    population: market.agents, changes: [],
   };
 }
 
@@ -122,14 +131,14 @@ export function predictionFeedback(latest, guess) {
     : `${winningNames}各有 ${highest} 人，并列第一。`;
   const correct = winners.includes(guess);
   return {
-    heading: correct ? '猜中了' : '这次没猜中',
+    heading: correct ? '猜中了！' : '这次猜错了',
     copy: correct
       ? `你选了「${name}」。第六季末，${ranking}`
       : `你选的「${name}」在第六季末有 ${latest.counts[guess]} 人。${ranking}`,
   };
 }
 
-export function renderObservatory(records) {
+export function renderObservatory(records, animateChanges = false) {
   const latest = records.at(-1);
   byId('quarter-value').textContent = `${latest.quarter} / ${SEASONS}`;
   byId('rate-value').textContent = rateText(latest.shipmentRate);
@@ -140,7 +149,17 @@ export function renderObservatory(records) {
   const wealthMax = records[0].totalWealth + population * 4 * SEASONS;
   barChart(byId('rate-chart'), records, record => record.shipmentRate, 1, rateText);
   barChart(byId('wealth-chart'), records, record => record.totalWealth, wealthMax, String);
-  drawStrategies(records);
+  drawStrategies(records, animateChanges);
+  const transfers = new Map();
+  for (const { from, strategy } of latest.changes) {
+    const label = `${strategyNames[from].label} → ${strategyNames[strategy].label}`;
+    transfers.set(label, (transfers.get(label) ?? 0) + 1);
+  }
+  byId('season-movement').textContent = latest.quarter === 0
+    ? '开市时，商人还没有改变做法。'
+    : transfers.size
+      ? `第 ${latest.quarter} 季 · ${[...transfers].map(([label, count]) => `${label} ${count} 人`).join(' · ')}`
+      : `第 ${latest.quarter} 季 · 本季无人换策略。`;
 
   const rows = records.map(record => {
     const row = document.createElement('tr');
