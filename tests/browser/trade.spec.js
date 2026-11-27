@@ -94,13 +94,22 @@ test('plays the revised scenes, unlocks navigation and does not settle a trade a
   await expect(page.locator('.strategy-strip').first().locator('span')).toHaveCount(20);
   await next(page, '下一季度');
   await expect(page.locator('#rate-value')).toHaveText('75%');
+  await expect(page.locator('#season-movement')).toContainText(/第 1 季.*→/);
+  await expect(page.locator('.strategy-strip').first().locator('[data-previous]').first()).toBeAttached();
+  await next(page, '查看解析');
+  const marketGuide = page.getByRole('region', { name: '图表解析' });
+  await expect(marketGuide).toContainText('每个格子对应一位商人');
+  await marketGuide.getByRole('button', { name: '下一步' }).click();
+  await expect(marketGuide).toContainText('发货率');
+  await marketGuide.getByRole('button', { name: '关闭解析' }).click();
+  await expect(marketGuide).toBeHidden();
   await expect(page.locator('#season-copy')).toContainText('还有一多半的人愿意发货');
   await next(page, '运行至第六季');
-  await expect(page.locator('#prediction-heading')).toHaveText('猜中了');
+  await expect(page.locator('#prediction-heading')).toHaveText('猜中了！');
   await expect(page.locator('#rate-value')).toHaveText('0%');
   await expect(page.locator('#income-value')).toHaveText('0');
   await expect(page.locator('#wealth-value')).toHaveText('314');
-  await expect(page.locator('.strategy-strip').last().locator('[data-strategy="always-stone"]')).toHaveCount(20);
+  await expect(page.locator('.strategy-strip').first().locator('[data-strategy="always-stone"]')).toHaveCount(20);
   await page.getByText('回看各季见闻').click();
   await expect(page.locator('#season-notes-list li')).toHaveCount(5);
   await page.getByText('查看各季账目').click();
@@ -114,6 +123,7 @@ test('plays the revised scenes, unlocks navigation and does not settle a trade a
   await expect(page.locator('#story')).toContainText('谁也没亏，可谁也没赚');
   await next(page, '现实对照');
   await expect(page.locator('#reality-copy')).toContainText('在一次性、匿名的交易里');
+  await page.locator('#lesson .reflection-banner img').evaluate(image => image.decode());
   await next(page, '回到集市');
   await expect(page.locator('#story')).toContainText('闻得到松脂味');
   await chapter(page).click();
@@ -134,11 +144,18 @@ test('plays the revised scenes, unlocks navigation and does not settle a trade a
 
 test('skips a reveal, settles rapid input once and does not advance after leaving during a reveal', async ({ page }) => {
   await start(page);
-  await btn(page, /^发货$/).evaluate(button => { button.click(); button.click(); });
+  const tradeHeight = (await page.locator('#stage').boundingBox()).height;
+  expect(await btn(page, /^发货$/).evaluate(button => {
+    button.click(); button.click();
+    return button.hasAttribute('data-chosen');
+  })).toBe(true);
   await btn(page, '跳过动画').press('Enter');
   await expect(page.locator('#story')).toContainText('压了压帽檐');
   await expect(page.locator('#player-wallet')).toHaveText('9');
+  await expect(page.locator('#wallet-delta')).toHaveText('本笔 −1');
+  expect((await page.locator('#stage').boundingBox()).height).toBe(tradeHeight);
   await next(page, '听听钱包的声音');
+  expect((await page.locator('#stage').boundingBox()).height).toBe(tradeHeight);
   await next(page, '下一位');
   await chapter(page).click();
   await btn(page, /^发石头$/).evaluate(button => {
@@ -162,7 +179,7 @@ test('plays the alternate strangers and wrong guess at mobile width with reduced
   await page.getByRole('radio', { name: '记仇者' }).check();
   await next(page, '确认预测，开始推演');
   await next(page, '运行至第六季');
-  await expect(page.locator('#prediction-heading')).toHaveText('这次没猜中');
+  await expect(page.locator('#prediction-heading')).toHaveText('这次猜错了');
   await expect(page.locator('#prediction-result')).toContainText('你选的「记仇者」在第六季末有 0 人');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await chapter(page).click();
@@ -225,9 +242,15 @@ test('plays the noticeboard, red-ink choice and three actual seal checks', async
   await expect(chapterNav.getByRole('button', { name: '第 6 页，尚未到达' })).toBeDisabled();
   await chapterNav.locator('summary').click();
   await expect(playerMarks(page)).toHaveAccessibleName('还没有记录');
-  await next(page, /^发石头$/);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await btn(page, /^发石头$/).evaluate(control => {
+    control.click();
+    return control.hasAttribute('data-chosen');
+  })).toBe(true);
   await expect(playerMarks(page)).toHaveAccessibleName('发石头');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(chapterTwo(page).locator('.notice-wallet')).toHaveText('13 铜币');
+  await expect(chapterTwo(page).locator('.wallet-delta')).toHaveText('本笔 +3');
   await next(page, '下一位');
   await expect(scene(page)).toContainText('货郎阿福');
   await expect(chapterTwo(page)).toContainText('他盯着你名字后面的红格');
@@ -268,7 +291,16 @@ test('plays the noticeboard, red-ink choice and three actual seal checks', async
   await next(page, '试着改一条');
   for (const name of ['收起刻刀', '现实对照', '回到夏初的集市']) await next(page, name);
   await expect(chapterTwo(page)).toContainText('牌子前新来的面孔');
+  const navHeight = (await nav(page).boundingBox()).height;
+  await next(page, '查看上一章目录');
+  expect((await nav(page).boundingBox()).height).toBe(navHeight);
+  await expect(scene(page)).toHaveText('夏天的第一阵热风');
+  await expect(btn(page, '查看上一章目录')).toBeDisabled();
+  await expect(btn(page, '查看下一章目录')).toBeEnabled();
   await page.locator('#chapter-navigation summary').click();
+  await next(page, '查看下一章目录');
+  await expect(page.locator('#chapter-two-navigation')).toHaveAttribute('open', '');
+  await next(page, '查看上一章目录');
   await page.locator('#chapter-navigation').getByRole('button', { name: '第 28 页，木牌前' }).click();
   await expect(scene(page)).toHaveText('木牌前');
   await next(page, '走进第二章');
@@ -370,8 +402,20 @@ test('plays identity reset, rejected newcomers and the two genuine deposit curve
   await next(page, '去集市口找长老');
   await chapterThree(page).locator('.notice-scenery').evaluate(image => image.decode());
   await next(page, '试着定一笔押金');
+  await changeDeposit(page, 3);
   await changeDeposit(page, 4);
   await expect(chapterThree(page).locator('.deposit-stats')).toContainText('总财富964');
+  await expect(chapterThree(page).locator('.deposit-signal')).toContainText('集市财富增加');
+  await next(page, '查看解析');
+  const depositGuide = chapterThree(page).getByRole('region', { name: '图表解析' });
+  await expect(depositGuide).toContainText('现在是 4 铜币');
+  await depositGuide.getByRole('button', { name: '下一步' }).click();
+  await expect(depositGuide).toContainText('诚实新人');
+  await depositGuide.getByRole('button', { name: '下一步' }).click();
+  await expect(depositGuide).toContainText('共 964 铜币');
+  await depositGuide.getByRole('button', { name: '完成解析' }).click();
+  await expect(depositGuide).toBeHidden();
+  await expect(chapterThree(page).locator('.deposit-signal')).toBeEmpty();
   await chapterThree(page).getByText('看看木匣里的钱去了哪儿').click();
   await expect(chapterThree(page)).toContainText('两笔都发货后取回 4 枚');
   await next(page, '到夜里看看');
@@ -381,6 +425,7 @@ test('plays identity reset, rejected newcomers and the two genuine deposit curve
   await expect(nightScene).toHaveAttribute('src', /\/level-three\/watch-post\.webp$/);
   await nightScene.evaluate(image => image.decode());
   await next(page, '试试漏查时的押金');
+  await expect(chapterThree(page).getByRole('button', { name: '查看解析' })).toHaveCount(0);
   await changeDeposit(page, 6);
   await expect(chapterThree(page)).toContainText('预期罚没 3 枚');
   await changeDeposit(page, 7);
@@ -422,7 +467,7 @@ test('supports trusting newcomers, low detection and chapter replay at mobile wi
   await expect(chapterThree(page)).toContainText('还拿得起押金的换名者');
   for (const name of ['读现实对照', '听镇口的车轮声', '望向镇口', '重玩第三章']) await next(page, name);
   await expect(scene(page)).toHaveText('第三章：换马甲');
-  await expect(page.locator('#chapter-two-navigation')).toBeVisible();
+  await expect(btn(page, '查看上一章目录')).toBeEnabled();
 });
 
 
@@ -547,7 +592,7 @@ test('chapter four compares costly and passing cabinets and reaches the tea cup 
   expect(body.y + body.height).toBeLessThanOrEqual(footer.y);
   await next(page, '重玩第四章');
   await expect(scene(page)).toHaveText('布商');
-  await expect(page.locator('#chapter-three-navigation')).toBeVisible();
+  await expect(btn(page, '查看上一章目录')).toBeEnabled();
 });
 
 
@@ -692,5 +737,5 @@ test('mobile sandbox compares a failed challenge with its retry and preserves ea
   await next(page, '走到雾里');
   await next(page, '重新布置集市');
   await expect(finale(page).getByLabel('集市场景')).toHaveValue('goods');
-  await expect(page.locator('#chapter-five-navigation')).toBeVisible();
+  await expect(btn(page, '查看上一章目录')).toBeEnabled();
 });

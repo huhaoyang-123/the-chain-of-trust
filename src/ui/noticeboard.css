@@ -1,6 +1,3 @@
-.chapter-navigation + .chapter-navigation { border-top: 1px solid #54645c66; }
-.chapter-navigation + .chapter-navigation summary { min-height: 36px; }
-.page-position { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: 11px; color: #c2cbbd; }
 @media (min-width: 851px) {
   #chapter-two-links { grid-template-columns: repeat(var(--chapter-pages), minmax(0, 1fr)); }
 }
@@ -67,6 +64,7 @@
 .chapter-paper-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 10px; margin-bottom: 6px; }
 .chapter-paper h2 { margin: 0; font: 700 clamp(22px, 2.5vw, 32px)/1.3 var(--serif); }
 .chapter-prose { max-width: 55em; margin: 7px 0 0; font: 500 clamp(16px, 1.55vw, 19px)/1.72 var(--serif); }
+.notice-wallet-group { display: flex; flex-wrap: wrap; align-items: center; }
 .notice-wallet { margin: 0; font-size: 13px; color: var(--muted); }
 .chapter-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .notice-vista + .chapter-paper .chapter-actions { justify-content: flex-end; }

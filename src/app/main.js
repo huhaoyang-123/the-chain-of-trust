@@ -16,7 +16,9 @@ import { PLAYER_ID, levelOneMarket } from '../content/prototype.js';
 import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.js';
 import { createRandom } from '../simulation/random.js';
 import { SHIP, STONE } from '../simulation/trade.js';
-import { merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
+import { markTradeChoice, formatWalletDelta, merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
+import { chartGuide } from '../ui/chart-guide.js';
+import { image } from '../ui/noticeboard.js';
 import { initialMetrics, marketReflection, predictionFeedback, renderObservatory, renderPredictionOptions } from '../ui/observatory.js';
 
 const $ = id => document.getElementById(id);
@@ -30,6 +32,10 @@ const text = (id, value) => { $(id).textContent = value; };
 const visible = (id, yes) => { $(id).hidden = !yes; };
 const amount = n => n > 0 ? `+${n}` : String(n).replace('-', '−');
 const nameOfMove = move => move === SHIP ? '发货' : '发石头';
+const reflections = [
+  null, null, ['chapter-two', 'two', 'night'], ['chapter-three', 'three', 'gate'],
+  ['chapter-four', 'four', 'tea'], ['chapter-five', 'five', 'snow'],
+];
 const chapterMenu = [
   { title: '第一章：陌生人的集市', menu: 'chapter-navigation', list: 'page-links', position: 'page-position' },
   { title: '第二章：公示牌', menu: 'chapter-two-navigation', list: 'chapter-two-links', position: 'chapter-two-position' },
@@ -49,6 +55,8 @@ let records;
 let prediction;
 let transactions;
 let navButtons;
+let browsingChapter = 0;
+let openedDirectory = false;
 let chapterTwo;
 let chapterTwoStart;
 let chapterThree;
@@ -114,7 +122,6 @@ function makeNavigation() {
     button.type = 'button';
     button.addEventListener('click', () => {
       if (index > furthest) return;
-      button.closest('details').open = false;
       goTo(index);
     });
     item.append(button);
@@ -138,9 +145,12 @@ function renderNavigation() {
   const page = pages[pageIndex];
   const starts = chapterStarts();
   chapterMenu.forEach(({ menu, position }, index) => {
-    visible(menu, furthest >= starts[index]);
+    visible(menu, index === browsingChapter);
+    $(menu).open = index === browsingChapter && openedDirectory;
     text(position, (page.chapter ?? 1) === index + 1 ? page.caption ?? page.shortLabel : '');
   });
+  $('chapter-prev').disabled = browsingChapter === 0;
+  $('chapter-next').disabled = browsingChapter === starts.length - 1 || starts[browsingChapter + 1] > furthest;
   navButtons.forEach((button, index) => {
     const reached = index <= furthest;
     const current = index === pageIndex;
@@ -202,7 +212,9 @@ function actions({ choose = false, skip = false, next = '' } = {}) {
   text('next', next);
 }
 
-function wallet(balance) {
+function wallet(balance, delta) {
+  visible('wallet-delta', delta !== undefined);
+  if (delta !== undefined) text('wallet-delta', formatWalletDelta(delta));
   visible('wallet', balance !== undefined);
   if (balance !== undefined) text('player-wallet', balance);
 }
@@ -232,7 +244,7 @@ function renderTrade(page, withMotion) {
   }
   const [player, other] = event.traders;
   tell(title, [tradeStory(encounter, player.move)]);
-  wallet(player.wallet);
+  wallet(player.wallet, player.delta);
   const otherCargo = other.move === SHIP ? encounter.cargo : '石头';
   text('trade-result',
     `你${nameOfMove(player.move)}，${amount(player.delta)} 铜币。对方包里是${otherCargo}，${amount(other.delta)} 铜币。两人净收益合计 ${amount(player.delta + other.delta)}。`);
@@ -244,17 +256,20 @@ function renderTrade(page, withMotion) {
 }
 
 function resetMarket() {
+  marketGuide.close();
   market = createMarket(levelOneMarket);
   records = [initialMetrics(market)];
   $('season-notes').open = false;
   $('season-ledger').open = false;
 }
 
-function renderMarket() {
+function renderMarket(animateChanges = false) {
   const historical = pageIndex < furthest;
   const latest = records.at(-1);
   const feedback = predictionFeedback(latest, prediction);
-  renderObservatory(records);
+  renderObservatory(records, animateChanges);
+  marketGuide.update();
+  $('prediction-feedback').toggleAttribute('data-resolved', latest.quarter === SEASONS);
   $('reset-market').disabled ||= historical;
   text('prediction-heading', feedback.heading);
   text('prediction-result', feedback.copy);
@@ -288,6 +303,14 @@ function renderPage(withMotion) {
   if (chapter !== 1) {
     const controller = [chapterTwo, chapterThree, chapterFour, chapterFive, sandbox][chapter - 2];
     controller.render(page, pageIndex < furthest);
+    if (page.shortLabel === '现实对照') {
+      const banner = document.createElement('div');
+      banner.className = 'reflection-banner';
+      const [root, artChapter, art] = reflections[chapter];
+      banner.append(image(art, '', artChapter));
+      $(root).querySelector('article').prepend(banner);
+      $('main').scrollTop = 0;
+    }
     return;
   }
   if (page.kind === 'prediction') {
@@ -342,7 +365,11 @@ function goTo(index, withMotion = false) {
   if (!pages[index]) return;
   pendingReveal = null;
   stopMotion();
+  marketGuide.close();
   pageIndex = index;
+  browsingChapter = (pages[index].chapter ?? 1) - 1;
+  openedDirectory = false;
+  markTradeChoice($('choices'));
   furthest = Math.max(furthest, index);
   renderPage(withMotion);
 }
@@ -365,7 +392,9 @@ async function choose(move) {
     return;
   }
   pendingReveal = chosen;
-  actions({ skip: true });
+  actions({ choose: true, skip: true });
+  visible('action-prompt', false);
+  markTradeChoice($('choices'), $(move === SHIP ? 'ship' : 'stone'));
   focus('skip');
   animations = uncoverParcels(covers);
   await Promise.allSettled(animations.map(animation => animation.finished));
@@ -374,12 +403,16 @@ async function choose(move) {
 
 function runTo(target = market.quarter + 1) {
   if (pages[pageIndex].kind !== 'market' || pageIndex < furthest) return;
+  const animate = target === market.quarter + 1;
   while (market.quarter < Math.min(target, SEASONS)) {
-    const { market: next, metrics } = advanceQuarter(market);
+    const { market: next, metrics, events } = advanceQuarter(market);
+    const before = new Map(market.agents.map(person => [person.id, person.strategy]));
+    const changes = events.filter(event => event.type === 'strategyChanged')
+      .map(event => ({ ...event, from: before.get(event.merchantId) }));
     market = next;
-    records.push(metrics);
+    records.push({ ...metrics, population: next.agents, changes });
   }
-  renderMarket();
+  renderMarket(animate);
   if (market.quarter === SEASONS) focus('prediction-feedback');
 }
 
@@ -443,8 +476,6 @@ function prepareSandbox() {
 
 function rewindStory(index) {
   furthest = index;
-  const chapter = pages[index].chapter ?? 1;
-  for (const { menu } of chapterMenu.slice(chapter - 1)) $(menu).open = false;
   goTo(index);
 }
 
@@ -495,13 +526,29 @@ function reset() {
   prediction = null;
   furthest = 0;
   resetMarket();
-  for (const { menu } of chapterMenu) $(menu).open = false;
   makeNavigation();
   const count = market.agents.length;
   text('prediction-intro', `开市时有 ${count} 名商人。每季度交易两轮。到了季末，每人随机找一位商人比较这季的收益。如果对方赚得更多，就学对方的做法。`);
   text('market-parameters', `${count} 名商人 · 每季度两轮 · 共六季度`);
   goTo(0);
 }
+
+const marketGuide = chartGuide($('market-guide'), [
+  {
+    target: () => $('strategy-history').closest('figure'),
+    text: () => '每个格子对应一位商人。同一个位置翻成另一种颜色和字样，表示那位商人学了当季赚得更多的同行。',
+  },
+  {
+    target: () => $('rate-chart').closest('figure'),
+    anchor: () => $('rate-chart').closest('.chart-grid'),
+    text: () => '发货率看的是每次交易里有多少次出手交出了真货。季末策略人数已经改变，它们会影响下一季的买卖。',
+  },
+  {
+    target: () => $('wealth-chart').closest('figure'),
+    anchor: () => $('wealth-chart').closest('.chart-grid'),
+    text: () => '市场总财富把所有商人的钱包加在一起。对照发货率，看看明明还有人在开市，财富为何逐渐涨不动。',
+  },
+]);
 
 $('start').addEventListener('click', () => advance());
 $('next').addEventListener('click', () => advance());
@@ -513,11 +560,18 @@ $('reset').addEventListener('click', () => {
   else if (pages[pageIndex].chapter === 2) restartChapterTwo();
   else reset();
 });
-for (const { menu } of chapterMenu) {
-  $(menu).querySelector('summary').addEventListener('click', () => {
-    if (!$(menu).open) {
-      for (const other of chapterMenu) if (other.menu !== menu) $(other.menu).open = false;
-    }
+for (const [index, { menu }] of chapterMenu.entries()) {
+  $(menu).addEventListener('toggle', () => {
+    if (index === browsingChapter) openedDirectory = $(menu).open;
+  });
+}
+for (const [id, direction] of [['chapter-prev', -1], ['chapter-next', 1]]) {
+  $(id).addEventListener('click', () => {
+    if ($(id).disabled) return;
+    openedDirectory = $(chapterMenu[browsingChapter].menu).open;
+    browsingChapter += direction;
+    renderNavigation();
+    if ($(id).disabled) $(chapterMenu[browsingChapter].menu).querySelector('summary').focus();
   });
 }
 $('ship').addEventListener('click', () => choose(SHIP));
