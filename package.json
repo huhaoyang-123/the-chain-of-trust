@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": "^22.12.0 || >=24.0.0" },
   "scripts": {
+    "start": "node scripts/start-dev.mjs",
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",

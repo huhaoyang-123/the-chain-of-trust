@@ -6,14 +6,23 @@
 
 ## 运行 1.0
 
-使用 Node.js 22.12+（22 系列）或 24+。本轮实测 Node.js 26.2.0 和 Microsoft Edge。
+使用 Node.js 22.12+（22 系列）或 24+。
+
+在项目终端执行一次即可启动。第一次缺少依赖或依赖版本变化时会自动安装，其余启动沿用本地依赖。
 
 ```sh
-npm ci
-npm run dev
+npm start
 ```
 
-打开终端显示的本地地址，通常是 `http://127.0.0.1:5173/`。依赖安装后，页面使用本地素材，可在断网时预览。用 `npm run build` 生成 `dist/`，再用 `npm run preview` 查看构建结果。浏览器的 SHA-256 封印计算可在本地地址或 HTTPS 下运行。解压版 ZIP 可用 Node.js 直接运行 `node scripts/serve-release.mjs` 并打开屏幕上的地址。Windows 可双击包里的「启动游戏.cmd」。装好 Node 后，整包可离线运行。
+Windows 也可以双击 [dev.cmd](dev.cmd)。VS Code 打开项目文件夹后，按 **Ctrl+Shift+B** 或从 **终端 → 运行任务**选择「启动《信任链》」。三种入口都会打开 `http://127.0.0.1:5190/`，并在终端打印项目目录、当前分支和提交号。端口被占用时，去原来的启动终端按 **Ctrl+C**，再启动一次。
+
+### 合并 PR 后更新本地
+
+1. 在 GitHub Desktop 选中项目和 `main`，点 **Fetch origin** 检查远端更新。出现 **Pull origin** 时，点它把新提交应用到本地文件。
+2. 从 GitHub Desktop 的 **Repository → Open in Visual Studio Code** 打开同一份项目。启动时用终端显示的目录和提交号对照 GitHub Desktop 的 **History**。
+3. 已打开的开发页可以刷新。若拉取修改了依赖或启动配置，在项目终端按 **Ctrl+C** 后执行 `npm start`，打开该次启动的地址。旧的离线包和 `npm run preview` 里的 `dist/` 都是构建快照。想预览更新后的构建，先运行 `npm run build`。
+
+浏览器的 SHA-256 封印计算可在本地地址或 HTTPS 下运行。解压版 ZIP 可用 Node.js 执行 `node scripts/serve-release.mjs`。Windows 也可双击离线包里的「启动游戏.cmd」。
 
 ```sh
 npm test
