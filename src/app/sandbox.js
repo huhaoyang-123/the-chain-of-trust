@@ -2,6 +2,7 @@ import { manuscript as text } from '../content/finale.js';
 import { cabinetFee, cabinetRules, sealCabinet } from '../simulation/cabinet.js';
 import { runSandbox, sandboxSettings, scenarios } from '../simulation/sandbox.js';
 import { button, element } from '../ui/noticeboard.js';
+import { chartGuide } from '../ui/chart-guide.js';
 import { checkField, countsChart, ledgerTable, percent, rangeField, signed, storyFrame, storyText, wealthChart } from '../ui/finale.js';
 
 const headings = ['老好人', '骗子', '以牙还牙', '记仇者', '换马甲者'];
@@ -12,6 +13,21 @@ const challenges = {
   goods: '总有人把另一头晾到天黑。六季内至少实际退回一件逾时货，结算时柜里没有冻结的货，经营财富还得增加。',
 };
 const endingTitles = { prosper: '集市繁荣', quiet: '集市萧条', collapse: '集市崩溃' };
+const eventGuide = {
+  refund: '留意退回的货。托管时写下的时限在这里起了作用，日落后原主能把货取回。',
+  held: '留意留下的货。另一包没来，眼下的规则也没给这批货一个退回的时限。',
+  rewrite: '两摞账比过以后，原先的大单付款页被替换。这笔撤回会计入本季经营结果。',
+  defended: '两摞账比过以后，原来的大单付款页仍被采用。这次没有发生撤款损失。',
+  newcomers: '新面孔把原本就在钱袋里的钱带进集市。曲线把这笔钱记入总财富，经营净增会扣掉它。',
+  aliases: '换名后新木牌上没有红格。观察开户押金和查旧账的规则，能不能留住旧名字的约束。',
+  wait: '等页数会影响有多少小单肯上石台。本季已有买卖因等待太久而离开。',
+  losses: '留意一边给货、另一边给石头的买卖。这些尝试有一方发货，可是没有计入双方发货。',
+  compensation: '押金从换名者的钱袋赔给对方。这是两只钱袋之间的转移，合起来没有添出新的财富。',
+  ink: '旧账上的一格被重写。再遇见这个名字时，依记录行事的人会读到改过后的记录。',
+  sleeve: '此时袖中人的席位已达到这场试验的拐点。他们私藏账页能取得额外报酬。',
+  plenty: '本季双方发货踊跃，经营财富也增加了。可以往下翻看哪季还能维持。',
+  quiet: '本季双方发货很少，经营财富也没有增加。把两项一起看，可以判断这季的买卖有多冷清。',
+};
 const pages = [
   { kind: 'spring', shortLabel: '开春' },
   { kind: 'rules', shortLabel: '你来布置集市' },
@@ -20,6 +36,25 @@ const pages = [
   { kind: 'epilogue', shortLabel: '尾声' },
 ].map(page => ({ ...page, chapter: 6 }));
 const ruleIndex = pages.findIndex(page => page.kind === 'rules');
+
+function endingReason(run) {
+  const { tradeCollapsed, wealthCollapsed, tradeActive, profitable, noFrozenGoods } = run.endingChecks;
+  const recent = percent(run.recent);
+  const gain = signed(run.operatingGain);
+  const frozen = run.history.at(-1).frozen;
+  if (run.ending === 'prosper') return `经营财富净增 ${gain} 枚，末两季平均互相发货率为 ${recent}，收摊时柜里没有冻货。`;
+  if (run.ending === 'collapse') {
+    const reasons = [];
+    if (tradeCollapsed) reasons.push(`末两季平均互相发货率为 ${recent}，低于一成半`);
+    if (wealthCollapsed) reasons.push('经营亏损达到开市本金的一半');
+    return `${reasons.join('，')}。`;
+  }
+  const reasons = [];
+  if (!tradeActive) reasons.push(`末两季平均互相发货率为 ${recent}，还没到四成半`);
+  if (!profitable) reasons.push(`经营财富未增长（${gain} 枚）`);
+  if (!noFrozenGoods) reasons.push(`收摊时还有 ${frozen} 件冻货`);
+  return `${reasons.join('，')}。`;
+}
 
 function eventWords(event) {
   const story = text['终-1'];
@@ -85,6 +120,7 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
   let run = null;
   let through = 0;
   const attempts = [];
+  const marketGuide = {};
 
   const frame = options => storyFrame(root, 'sandbox-title', options);
   const next = label => button(label, advance);
@@ -111,8 +147,10 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
         draft = sandboxSettings(key);
         replaceRules('sandbox-scenario');
       }), element('p', challenges[draft.scenario], 'chapter-prose'));
+    if (!fixed) intro.append(element('p', '可以用现成规矩先开一次市。再改一条，沿用配对种子，对照同一集市的两份账。', 'feedback-note'));
     const groups = element('div', '', 'sandbox-groups');
     const people = marketSection('布置摊位');
+    if (!fixed) people.append(element('p', '加一种商人时，从别处减去同样的人数。总共放 20 人。', 'finale-note'));
     const openingCount = element('p', '', 'finale-facts');
     openingCount.setAttribute('role', 'status');
     const submit = button(locked ? '回看这次推演 →' : '按这些规矩开市 →', () => {
@@ -141,6 +179,7 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
       refreshCounts();
     }));
     const market = marketSection('公示牌与木匣');
+    if (draft.scenario === 'cheats') market.append(element('p', '从这里试起。先想想谁能查到旧记录、骗子换名字要付多少，再看发货率有没有起色。', 'feedback-note'));
     market.append(selectField('sandbox-ledger', '账本', [['ink', '普通墨水'], ['seal', '封印牌']], draft.ledger, locked,
       value => { draft.ledger = value; replaceRules('sandbox-ledger'); }));
     market.append(rangeField({
@@ -148,6 +187,7 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
       onChange: value => { draft.deposit = value; },
     }), element('p', '新开户的人须拿得出押金。查到换名行骗，押金赔给对方。', 'finale-note'));
     const iron = marketSection('铁柜');
+    if (draft.scenario === 'goods') iron.append(element('p', '从这里试起。让铁柜先托管货物，再给等不到另一包的货定个退回时限。', 'feedback-note'));
     for (const [key, label] of [['escrow', '托管 + 验货'], ['timeout', '超时退款'], ['forfeiture', '违约罚没']]) {
       iron.append(checkField({
         id: `sandbox-iron-${key}`, label: `${label}（${cabinetRules[key]} 铜币）`, checked: draft.cabinet[key],
@@ -158,8 +198,10 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
         },
       }));
     }
-    iron.append(element('p', `每笔尝试共收 ${cabinetFee(draft.cabinet)} 铜币。`, 'finale-note'));
+    iron.append(element('p', `${!draft.cabinet.escrow ? '先开托管验货，才可加退款或罚没。' : ''}每笔尝试共收 ${cabinetFee(draft.cabinet)} 铜币。`, 'finale-note'));
     const recording = marketSection('谁来记账');
+    if (draft.scenario === 'broker') recording.append(element('p', '从这里试起。先用封印牌，再试记账权的真实成本与大单确认页数。', 'feedback-note'));
+    else if (!fixed) recording.append(element('p', '封印牌启用后，记账报酬与大小单的确认页数才会影响这场推演。', 'finale-note'));
     for (const [key, label, min, max, unit] of [
       ['reward', '每页报酬', 1, 10, '铜币'], ['penalty', '违规罚没', 0, 10, '铜币'],
       ['small', '小单确认', 1, 8, '页'], ['large', '大单确认', 1, 12, '页'],
@@ -194,18 +236,27 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
     const at = shown.at(-1);
     const complete = through === draft.quarters;
     const block = element('div', '', 'sandbox-results');
+    block.id = 'sandbox-market-guide';
     const metrics = element('div', '', 'finale-facts');
     metrics.append(element('p', `${through} / ${draft.quarters} 季 · 总财富 ${at.wealth} 铜币 · 冻结货 ${at.frozen} 件`));
-    if (through) metrics.append(element('p', `本季经营净增 ${signed(at.gain)} 铜币 · 双方发货 ${percent(at.mutualRate)} · 新人入场本金累计 ${at.capitalInflow} 铜币`));
+    if (through) metrics.append(element('p', `本季经营净增 ${signed(at.gain)} 铜币 · 双方发货 ${percent(at.mutualRate)} · 新人入场本金累计 ${at.capitalInflow} 铜币`, 'metric-change'));
     const charts = element('div', '', 'sandbox-charts');
-    charts.append(wealthChart(shown), countsChart('五种商人占比 · 季末人数', shown, headings, row => row.counts));
+    const wealth = wealthChart(shown);
+    charts.append(wealth, countsChart('五种商人占比 · 季末人数', shown, headings, row => row.counts));
     block.append(metrics, charts);
+    let log;
+    let focusEvent;
+    const featured = Object.keys(eventGuide).map(type => at.events.find(event => event.type === type)).find(Boolean);
     if (through) {
-      const log = element('details', '', 'sandbox-log');
+      log = element('details', '', 'sandbox-log');
       log.open = true;
       log.append(element('summary', `第 ${through} 季的见闻`));
       const latest = element('ul');
-      for (const event of at.events) latest.append(element('li', eventWords(event)));
+      for (const event of at.events) {
+        const entry = element('li', eventWords(event));
+        if (event === featured) focusEvent = entry;
+        latest.append(entry);
+      }
       if (!at.events.length) latest.append(element('li', '柜门开了又合上。大家收拾好各自的摊位。'));
       log.append(latest);
       const archive = element('details', '', 'sandbox-log');
@@ -219,6 +270,19 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
       archive.append(past);
       block.append(log, archive);
     }
+    chartGuide(block, [
+      { target: () => wealth, anchor: () => charts, text: () => through
+        ? `曲线记总财富，今天是 ${at.wealth} 枚。里面含着新商人至今带来的 ${at.capitalInflow} 枚本金；看经营赚了多少时，要扣掉这笔本金。`
+        : `开市时总财富是 ${at.wealth} 枚。新商人随后带来的本金会单独登记。` },
+      { target: () => metrics, text: () => through
+        ? `本季扣掉新来的本金后，经营净增 ${signed(at.gain)} 枚。双方都出货的交易占本季尝试的 ${percent(at.mutualRate)}。一个看钱袋，一个看有多少笔买卖互相发货。`
+        : '推进一季后，账上会同时记经营净增和双方发货率。前者计算净赚多少，后者记录有多少尝试是双方都出货。' },
+      { target: () => {
+        if (log) log.open = true;
+        return focusEvent ?? log ?? metrics;
+      }, anchor: () => log ?? metrics, text: () => featured ? eventGuide[featured.type]
+        : '这里会随着推进显示本季见闻。注意货物有没有退回，以及大单付款有没有留在正式账上。' },
+    ], marketGuide);
     frame({
       title: current.shortLabel, lines: [challenges[draft.scenario]], extra: block,
       controls: complete ? [next('看看集市走到了哪里 →')] : [
@@ -240,13 +304,19 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
     }
     const final = run.history.at(-1);
     const outcome = Object.keys(endingTitles).indexOf(run.ending);
-    const intro = run.passed === null ? [] : [run.passed ? '这一回，挑战过了。' : '还有一处没守住。你可以换一套规矩，再看同一个集市。'];
-    const lines = [storyText(text['终-2'][outcome]), ...intro,
+    const lines = [storyText(text['终-2'][outcome]),
       `第 ${final.quarter} 季收摊时有 ${final.wealth} 铜币。扣除新商人带来的本金，经营财富 ${signed(run.operatingGain)} 铜币。`];
     const previous = attempts.filter(attempt => attempt.scenario === draft.scenario && attempt.seed === draft.seed);
-    const extra = previous.length > 1 ? ledgerTable('同一个集市的历次结果', ['次数', '经营财富', '最后两季互相发货', '结局'],
+    const extra = element('div');
+    extra.append(element('p', endingReason(run), 'feedback-note'));
+    if (run.passed !== null) {
+      const challengeResult = element('p', run.passed ? '本场挑战已达成' : '本场挑战未达成', 'feedback-note');
+      challengeResult.dataset.result = run.passed ? 'pass' : 'fail';
+      extra.append(challengeResult);
+    }
+    if (previous.length > 1) extra.append(ledgerTable('同一个集市的历次结果', ['次数', '经营财富', '最后两季互相发货', '结局'],
       previous.map(({ run: attempt }, index) =>
-        [index + 1, signed(attempt.operatingGain), percent(attempt.recent), endingTitles[attempt.ending]])) : null;
+        [index + 1, signed(attempt.operatingGain), percent(attempt.recent), endingTitles[attempt.ending]])));
     frame({
       title: endingTitles[run.ending], lines, extra, backdrop: run.ending === 'prosper' ? 'spring' : 'return',
       controls: [next('走到雾里 →'), button('重新布置集市', remodel)],
@@ -254,6 +324,7 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
   }
 
   function render(page) {
+    if (page !== current) marketGuide.index = -1;
     current = page;
     switch (page.kind) {
       case 'spring':

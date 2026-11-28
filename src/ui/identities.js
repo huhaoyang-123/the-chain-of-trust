@@ -208,13 +208,39 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
   guideEntry.id = 'deposit-guide';
   const signal = element('p', '', 'deposit-signal');
   signal.setAttribute('role', 'status');
+  let previousCapture;
   let hideSignal;
   const changeLine = element('div', '', 'deposit-signal-space');
   changeLine.append(signal);
   const controls = element('div', '', 'chapter-actions');
   controls.append(button(advanced ? '以这档押金结算 →' : '到夜里看看 →', finish));
   lab.append(guideEntry, settings, changeLine, feedback, stats, graph, details, controls);
-  const guide = !advanced ? chartGuide(guideEntry, [
+  const guide = chartGuide(guideEntry, advanced ? [
+    {
+      target: () => settings,
+      text: () => previousCapture === undefined
+        ? `先把押金留在 ${current.deposit} 枚。切换查获率，看同一档押金对换名者的约束。`
+        : `押金仍是 ${current.deposit} 枚，查获率从 ${previousCapture}% 换到 ${current.capture}%。这是同一档押金的比较。`,
+    },
+    {
+      target: () => stats,
+      text: () => {
+        const cost = current.capture * current.deposit / 100;
+        return `按 ${current.capture}% 的查获率，${current.deposit} 枚押金平均会被罚没 ${showNumber(cost)} 枚。骗一笔毛得 3 枚，扣掉预期罚没，还剩 ${signed(results[current.deposit].expectedProfit)} 枚。`;
+      },
+    },
+    {
+      target: () => graph,
+      text: () => {
+        const run = results[current.deposit];
+        const { admitted, attempts } = totals(run);
+        const before = previousCapture === undefined ? null : getResults(previousCapture)[current.deposit];
+        if (!before) return `高亮点是当前档。诚实新人进场 ${admitted} 人、换名行骗 ${attempts} 笔，四季后财富 ${run.totalWealth} 枚。切换查获率，曲线和账目会一起更新。`;
+        const counts = totals(before);
+        return `同一档押金下，诚实新人进场 ${counts.admitted} → ${admitted} 人，换名行骗 ${counts.attempts} → ${attempts} 笔，四季后总财富 ${before.totalWealth} → ${run.totalWealth} 枚。`;
+      },
+    },
+  ] : [
     {
       target: () => settings,
       text: () => `先选一档押金。现在是 ${current.deposit} 铜币。每次拖动都会按同一批商人重算四季，短提示与刚才那一档比较。`,
@@ -230,7 +256,7 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
       target: () => graph,
       text: () => `沿横轴看不同押金，沿纵轴看四季后的市场总财富。高亮点是当前档位，共 ${results[current.deposit].totalWealth} 铜币。试着往高档移动，看看挡住新人之后，财富曲线怎么变。`,
     },
-  ]) : null;
+  ]);
 
   function redraw() {
     const { deposit, capture } = current;
@@ -250,13 +276,14 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
     const recent = [...details.children].map(child => child.open);
     details.replaceChildren(sampleLedger(run), sweepTable(results, deposit));
     Array.from(details.children).forEach((child, index) => { child.open = recent[index] ?? false; });
-    guide?.update();
+    guide.update();
   }
 
   range.addEventListener('input', () => {
     const previous = current.deposit;
     current.deposit = Number(range.value);
     if (previous === current.deposit) return;
+    previousCapture = undefined;
     const delta = results[current.deposit].totalWealth - results[previous].totalWealth;
     signal.textContent = delta === 0 ? '集市财富持平' :
       `集市财富${delta > 0 ? '增加' : '减少'} · ${signed(delta)} 铜币`;
@@ -271,6 +298,7 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
     clearTimeout(hideSignal);
     signal.classList.remove('shown');
     signal.textContent = '';
+    previousCapture = current.capture;
     current.capture = Number(select.value);
     results = getResults(current.capture);
     onChange({ ...current });

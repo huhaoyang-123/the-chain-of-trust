@@ -9,6 +9,7 @@ import {
 } from '../simulation/identity-market.js';
 import { button, element } from '../ui/noticeboard.js';
 import { coldLedger, depositLab, identityScene, nameCard, totals } from '../ui/identities.js';
+import { chartGuide } from '../ui/chart-guide.js';
 
 function scene(title, lines, next, backdrop, character) {
   return { kind: 'scene', shortLabel: title, title, lines, next, backdrop, character };
@@ -67,6 +68,7 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
   let current;
   let historical = false;
   let cold = null;
+  const coldGuide = {};
   let through = 0;
   let basic = { deposit: 0, capture: 100 };
   let advanced = { deposit: 0, capture: 50 };
@@ -168,13 +170,34 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
       button('推进一季', () => runTo(through + 1), { id: 'cold-step' }),
       button('看到第四季', () => runTo(identitySeasons)),
     ];
-    if (!historical) controls.push(button('重选怎么对待新人', () => { cold = null; through = 0; paint(); focus('identities-title'); }));
+    if (!historical) controls.push(button('重选怎么对待新人', () => {
+      cold = null;
+      coldGuide.index = -1;
+      through = 0;
+      paint();
+      focus('identities-title');
+    }));
+    const ledger = coldLedger(cold.run, through);
+    const latest = cold.run.seasons[through - 1];
+    const figures = element('div');
+    figures.id = 'identity-cold-guide';
+    figures.append(ledger);
+    if (latest) {
+      const card = ledger.lastElementChild;
+      card.classList.add('metric-change');
+      chartGuide(figures, [
+        { target: () => card, anchor: () => ledger, text: () => `只看第 ${latest.quarter} 季。诚实新人进场 ${latest.admitted} 人、被拒 ${latest.blocked} 人，换名行骗 ${latest.attempts} 笔。` },
+        { target: () => card, anchor: () => ledger, text: () => cold.trust
+          ? '空白木牌让诚实新人有机会开张，也让换了名字的人获得出手的机会。你可以重选「一律拒绝新人」，再对照同一季。'
+          : '换名的人进不来，木牌同样空白的诚实新人也进不来。你可以重选「给所有新人机会」，再对照同一季。' },
+      ], coldGuide);
+    }
     frame({
       title: '谁肯和新人交易',
       lines: [cold.trust
         ? '你请大家给空白名字一次机会。第一次进集市的人和换了名字的人，都可以把包裹放上石台。'
         : '你请大家先守住眼前的买卖。凡是名字下没记录的，石台前都不揭包。'],
-      controls, extra: coldLedger(cold.run, through),
+      controls, extra: figures,
     });
   }
 
@@ -270,6 +293,7 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
     pages,
     render(page, past) {
       if (wallet === undefined) wallet = balanceFromChapterTwo();
+      if (page !== current) coldGuide.index = -1;
       current = page;
       historical = past;
       paint();

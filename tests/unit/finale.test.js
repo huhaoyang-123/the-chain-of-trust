@@ -50,8 +50,12 @@ test('five-season trial separates low rewards, commerce delays and genuine resis
   assert.ok(legacy.rounds.slice(-2).every(round => round.success));
   assert.deepEqual(legacy.rounds.map(round => round.ticket), protectedRun.rounds.map(round => round.ticket));
   assert.equal(protectedRun.passed, true);
+  assert.ok(Object.values(protectedRun.checks).every(Boolean));
+  assert.equal(legacy.checks.security, false);
   assert.ok(protectedRun.rounds.slice(-3).every(round => !round.success));
-  assert.equal(trialConsensus({ ...rules, small: 8 }).passed, false);
+  const commercialDelay = trialConsensus({ ...rules, small: 8 });
+  assert.equal(commercialDelay.passed, false);
+  assert.equal(commercialDelay.checks.smallOrders, false);
   assert.equal(trialConsensus({ ...rules, reward: 1, penalty: 0 }).passed, false);
 });
 
@@ -84,6 +88,10 @@ test('sandbox tracks real admissions, frozen goods, rewrites and all three endin
   assert.equal(normal.ending, 'collapse');
   assert.equal(frozen.ending, 'quiet');
   assert.equal(resilient.ending, 'prosper');
+  assert.equal(normal.endingChecks.tradeCollapsed, true);
+  assert.equal(frozen.endingChecks.noFrozenGoods, false);
+  assert.equal(resilient.endingChecks.tradeActive, true);
+  assert.equal(resilient.endingChecks.profitable, true);
   assert.equal(resilient.history.at(-1).capitalInflow, 0);
   assert.ok(frozen.history.at(-1).frozen > 0);
   assert.ok(normal.history.flatMap(row => row.events).some(event => event.type === 'rewrite'));

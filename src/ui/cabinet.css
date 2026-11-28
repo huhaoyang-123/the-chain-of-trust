@@ -101,3 +101,12 @@
 @media (prefers-reduced-motion: reduce) {
   .cabinet-seal-mark, .cabinet-parcel-art { animation: none; }
 }
+.cabinet-receipt .cabinet-disposition {
+  padding: 1px 6px;
+  background: #e6d6b7;
+  color: #51422d;
+  font-weight: 650;
+}
+.cabinet-receipt[data-status="held"] .cabinet-disposition { background: #ead1bf; color: #743c2e; }
+.cabinet-receipt[data-status="rejected"] .cabinet-disposition,
+.cabinet-receipt[data-status="returned"] .cabinet-disposition { background: #d8e1cc; color: #36543f; }

@@ -113,7 +113,13 @@ export function trialConsensus(rules, initialSelfish = 4) {
   });
   const last = record.at(-1);
   const smallCompleted = Math.max(0, 12 - Math.max(0, rules.small - 2) * 2);
-  const secure = rounds.slice(-3).every(round => !round.success);
-  const stable = last.participants >= 8 && last.counts.honest * 2 >= last.participants && last.merchantNet > 0;
-  return { rounds, record, smallCompleted, stable, secure, passed: secure && stable && smallCompleted >= 10 };
+  const checks = {
+    security: rounds.slice(-3).every(round => !round.success),
+    smallOrders: smallCompleted >= 10,
+    activeSeats: last.participants >= 8,
+    honestShare: last.counts.honest * 2 >= last.participants,
+    merchantIncome: last.merchantNet > 0,
+  };
+  const stable = checks.activeSeats && checks.honestShare && checks.merchantIncome;
+  return { rounds, record, smallCompleted, checks, stable, secure: checks.security, passed: Object.values(checks).every(Boolean) };
 }

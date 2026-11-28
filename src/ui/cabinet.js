@@ -2,6 +2,7 @@ import { engravings } from '../content/level-four.js';
 import { cabinetFee, cabinetOpeningWealth, cabinetRules, settleCabinet } from '../simulation/cabinet.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { button, element, image } from './noticeboard.js';
+import { chartGuide } from './chart-guide.js';
 
 const signed = number => number > 0 ? `+${number}` : String(number).replace('-', '−');
 
@@ -62,12 +63,11 @@ function parcel(label, name, disposition) {
   const item = element('div', '', 'cabinet-parcel');
   item.append(element('strong', label));
   if (name) item.append(image(name, 'cabinet-parcel-art', 'one'));
-  item.append(element('span', disposition));
+  item.append(element('span', disposition, 'cabinet-disposition'));
   return item;
 }
 
-function trialResult(rules, trial) {
-  const result = settleCabinet(rules, SHIP, trialCases[trial].move);
+function trialResult(result, trial) {
   const exchangedWithStone = trial === 'stone' && result.status === 'exchanged';
   const note = exchangedWithStone ? '石台当场交割。对方取走了货，你拿到一块石头。' : trialNotes[result.status];
   const tray = element('div', '', 'cabinet-tray');
@@ -91,7 +91,9 @@ function trialResult(rules, trial) {
   return receipt;
 }
 
-export function workbench({ rules, trial, locked, onRule, onTrial }) {
+export function workbench({ rules, trial, locked, onRule, onTrial, guideState }) {
+  const block = element('div');
+  block.id = 'cabinet-workbench-guide';
   const layout = element('div', '', 'cabinet-workbench');
   const fieldset = element('fieldset', '', 'cabinet-rules');
   fieldset.append(element('legend', '在柜门上刻字'));
@@ -116,9 +118,13 @@ export function workbench({ rules, trial, locked, onRule, onTrial }) {
   if (!locked && !rules.escrow) {
     fieldset.append(element('p', '退款和罚没须先启用托管验货。', 'cabinet-note'));
   }
-  fieldset.append(element('p', `每次尝试共收 ${cabinetFee(rules)} 铜币`, 'cabinet-numbers'));
+  const fee = element('p', `每次尝试共收 ${cabinetFee(rules)} 铜币`, 'cabinet-numbers metric-change');
+  fieldset.append(fee);
   const sample = element('section', '', 'cabinet-sample');
-  sample.append(payoffsTable(rules));
+  const payoffs = payoffsTable(rules);
+  sample.append(payoffs);
+  let receipt;
+  let result;
   if (!locked) {
     const controls = element('div', '', 'cabinet-trial-controls');
     controls.setAttribute('role', 'group');
@@ -129,11 +135,33 @@ export function workbench({ rules, trial, locked, onRule, onTrial }) {
       controls.append(choice);
     }
     sample.append(controls);
-    if (trial) sample.append(trialResult(rules, trial));
+    if (trial) {
+      result = settleCabinet(rules, SHIP, trialCases[trial].move);
+      receipt = trialResult(result, trial);
+      sample.append(receipt);
+    }
     else sample.append(element('p', '拿一笔买卖试试柜门。试刻不计入五季账本。', 'cabinet-note'));
   }
   layout.append(fieldset, sample);
-  return layout;
+  block.append(layout);
+  const ruleEffect = {
+    exchanged: trial === 'stone' ? '没有托管验货，石头也在旧石台上照常交割。' : '两包都是真货，可以照常交割。',
+    returned: '托管先收下货，超时退款在日落时把货退回。',
+    held: '托管收下了货，这次却没有刻超时退款。另一包不来，货就继续锁着。',
+    rejected: '托管验货拦住石头，取消交割，真货与石头各自退回。',
+    'no-trade': '没有托管，另一头也没来。没有交割，先到的人把货带回。',
+  };
+  chartGuide(block, [
+    { target: () => receipt?.querySelector('.cabinet-tray') ?? payoffs, anchor: () => receipt ?? payoffs,
+      text: () => trial ? `这一笔是「${trialCases[trial].label}」。先看两只包裹各自装了什么，或者谁没把包裹送来。`
+        : '收益表按你的出手读行，按对方的出手读列。封柜前可以挑一种情形试刻，看看两包货分别去了哪里。' },
+    { target: () => fieldset, anchor: () => layout, text: () => result ? ruleEffect[result.status]
+      : '托管验货决定能否交割，超时退款决定等到日落怎么办，违约罚没决定验出石头后是否赔付。' },
+    { target: () => receipt?.querySelector('.cabinet-numbers') ?? fee, anchor: () => receipt ?? fee,
+      text: () => result ? `这笔先记你 ${signed(result.payoffs[0])}、再记对方 ${signed(result.payoffs[1])} 枚，已含这笔罚没。另收力钱 ${result.fee} 枚，取消或等待的尝试也会收取。`
+        : `眼下每次尝试收 ${cabinetFee(rules)} 枚力钱。试刻时看单笔收益，五季账本还要从整个集市扣去这些费用。` },
+  ], guideState);
+  return block;
 }
 
 export function quarterLedger(run, through) {
@@ -163,6 +191,7 @@ export function orderReceipt(result) {
 
 export function outcomeLedger(run, attempts) {
   const block = element('div', '', 'cabinet-outcome');
+  block.id = 'cabinet-outcome-guide';
   const delay = run.guardedDelay ? '守住' : `失守，${run.quarters.at(-1).pending} 件货仍冻结`;
   const order = run.guardedOrder ? '守住，绸缎退回' : '失守，绸缎被取走';
   const facts = element('ul', '', 'cabinet-facts');
@@ -170,9 +199,13 @@ export function outcomeLedger(run, attempts) {
     `财富增长 ${run.growth} / 5 季 · 力钱共 ${run.fees} 铜币`]) {
     facts.append(element('li', line));
   }
-  block.append(facts, quarterLedger(run, run.quarters.length));
+  const ledger = quarterLedger(run, run.quarters.length);
+  const slow = run.quarters.find(season => season.net <= 0);
+  if (slow) ledger.tBodies[0].rows[slow.quarter].classList.add('metric-change');
+  block.append(facts, ledger);
+  let history;
   if (attempts.length > 1) {
-    const history = element('details', '', 'cabinet-history');
+    history = element('details', '', 'cabinet-history');
     history.append(element('summary', '比一比历次封柜'), table('每只柜从 120 铜币开市',
       ['规则', '总财富', '力钱', '结果'], attempts.map(attempt => [
         ruleName(attempt.rules), attempt.quarters.at(-1).wealth, attempt.fees,
@@ -180,5 +213,14 @@ export function outcomeLedger(run, attempts) {
       ])));
     block.append(history);
   }
+  chartGuide(block, [
+    { target: () => facts, text: () => `先看两次挑战。磨洋工这一关${delay}，布商的大单${order}。五季财富还须每季都增加。` },
+    { target: () => slow ? ledger.tBodies[0].rows[slow.quarter] : ledger, anchor: () => ledger, text: () => slow
+      ? `第 ${slow.quarter} 季普通买卖添了 ${slow.goodsGain} 枚，力钱收了 ${slow.fees} 枚，净变化是 ${signed(slow.net)} 枚。五季之中有一季未增长就达不到要求。`
+      : `五季净增都是正数。这只柜一共收了 ${run.fees} 枚力钱，最后还剩 ${run.quarters.at(-1).wealth} 枚。` },
+    { target: () => history ?? ledger, text: () => history
+      ? `展开历次封柜记录。每次从 ${cabinetOpeningWealth} 枚开市，对照末季财富、力钱和结果，就能看到改刻规则做了什么。`
+      : `每次封柜都从 ${cabinetOpeningWealth} 枚开市。重铸后可以把改刻前后的末季财富与力钱摆在一起比较。` },
+  ]);
   return block;
 }

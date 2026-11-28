@@ -77,7 +77,7 @@ const stats = [
   ['总财富', record => record.totalWealth],
 ];
 
-function comparisonCard(label, records, mode) {
+function comparisonCard(label, records, mode, changed) {
   const last = records.at(-1);
   const card = element('section', '', 'comparison-card');
   card.dataset.mode = mode;
@@ -100,6 +100,7 @@ function comparisonCard(label, records, mode) {
   for (const [id, strategy] of Object.entries(strategyNames)) {
     const item = element('li', `${strategy.label} ${last.counts[id]} 人`);
     item.dataset.strategy = id;
+    if (id === changed) item.classList.add('metric-change');
     population.append(item);
   }
   card.append(population);
@@ -121,9 +122,35 @@ function comparisonCard(label, records, mode) {
 }
 
 export function compareMarkets(privateRecords, publicRecords) {
+  const privateLast = privateRecords.at(-1);
+  const publicLast = publicRecords.at(-1);
+  const change = element('p', '开市 · 两边的策略人数相同，发货率将在第一季结束后记入账本。', 'feedback-note');
+  change.setAttribute('role', 'status');
+  let largest;
+  if (privateLast.quarter) {
+    const changes = Object.keys(strategyNames).map(id => ({
+      id,
+      privateCount: privateLast.counts[id] - privateRecords.at(-2).counts[id],
+      publicCount: publicLast.counts[id] - publicRecords.at(-2).counts[id],
+    }));
+    const magnitude = row => Math.max(Math.abs(row.privateCount), Math.abs(row.publicCount));
+    largest = changes.reduce((winner, row) => magnitude(row) > magnitude(winner) ? row : winner);
+    const gap = (publicLast.shipmentRate - privateLast.shipmentRate) * 100;
+    const gapText = gap ? `公开记录发货率${gap > 0 ? '高' : '低'} ${Number(Math.abs(gap).toFixed(1))} 个百分点` : '本季发货率持平';
+    const signed = count => count > 0 ? `+${count}` : String(count).replace('-', '−');
+    const movement = magnitude(largest)
+      ? `人数变化最大的一类是${strategyNames[largest.id].label}（私下 ${signed(largest.privateCount)} 人，公开 ${signed(largest.publicCount)} 人）`
+      : '两边各策略人数与上季相同';
+    if (!magnitude(largest)) largest = undefined;
+    change.textContent = `第 ${privateLast.quarter} 季 · ${gapText}。 ${movement}。`;
+  }
+  const block = element('div');
+  block.id = 'notice-comparison-guide';
   const comparison = element('div', '', 'market-comparison');
-  comparison.append(comparisonCard('私下记录', privateRecords, 'private'), comparisonCard('公开记录', publicRecords, 'public'));
-  return comparison;
+  comparison.append(comparisonCard('私下记录', privateRecords, 'private', largest?.id),
+    comparisonCard('公开记录', publicRecords, 'public', largest?.id));
+  block.append(change, comparison);
+  return { block, change, comparison };
 }
 
 const shortSeal = seal => seal.slice(0, 8);
