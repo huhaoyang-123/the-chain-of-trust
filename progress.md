@@ -12,6 +12,11 @@
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
 
+## 2026-12-01 macOS 双击启动
+
+- 从默认分支 `4f6dde5` 建立 `feat/mac-game-launcher`。新增可执行的 [Play.command](Play.command)，复用 `npm start` 安装依赖并打开浏览器。Windows 沿用 `dev.cmd`。
+- 已检查 Bash 语法，并通过入口启动本地服务、读取游戏封面 HTML。下一步在 macOS Finder 复核双击及浏览器自动打开。
+
 ## 2026-12-01 交互音效
 
 - 从默认分支 `76cacdf` 建立 `feat/interaction-sound`。开始游戏、通用按钮、发货、发石头、封印、封柜、磨石与验石有轻量提示音，使用浏览器合成，可离线播放。
