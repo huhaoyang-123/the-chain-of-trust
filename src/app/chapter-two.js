@@ -141,8 +141,8 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
         ...view,
         lines: [crowdReaction(noticeMarks(snapshot, PLAYER_ID)), ...meetingLines(merchant, snapshot)],
         controls: saved ? [next('查看揭晓 →')] : [
-          button('发货', event => choose(page, SHIP, event.currentTarget)),
-          button('发石头', event => choose(page, STONE, event.currentTarget)),
+          button('发货', event => choose(page, SHIP, event.currentTarget), { sound: 'goods' }),
+          button('发石头', event => choose(page, STONE, event.currentTarget), { sound: 'stone' }),
         ],
       });
       return;
@@ -267,7 +267,7 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
     const controls = [];
     if (!seal && sealError) controls.push(button('再算一次', () => computeSeals(true)));
     if (seal && step < 3 && !historical) {
-      controls.push(button(labels[step], () => computeSeals(false), { id: 'seal-work', disabled: checking }));
+      controls.push(button(labels[step], () => computeSeals(false), { id: 'seal-work', disabled: checking, sound: 'seal' }));
     }
     if (step > 0 && !historical) {
       controls.push(button('复原封印牌', () => computeSeals(true), { disabled: checking }));

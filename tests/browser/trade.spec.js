@@ -827,3 +827,37 @@ test('mobile sandbox compares a failed challenge with its retry and preserves ea
   await expect(finale(page).getByLabel('集市场景')).toHaveValue('goods');
   await expect(btn(page, '查看上一章目录')).toBeEnabled();
 });
+
+test('plays interaction cues and keeps sound muted after reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.playedWaveforms = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (...args) {
+      window.playedWaveforms.push(this.type);
+      return start.apply(this, args);
+    };
+  });
+
+  await page.goto('/');
+  await page.locator('#start').click();
+  const sound = page.getByRole('button', { name: '音效', exact: true });
+  const waveforms = () => page.evaluate(() => window.playedWaveforms);
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(waveforms).toEqual(['sine', 'sine']);
+  await sound.click();
+  await page.locator('#next').click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  expect(await waveforms()).toEqual(['sine', 'sine']);
+
+  await page.reload();
+  await page.locator('#start').click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  expect(await waveforms()).toEqual([]);
+  await sound.focus();
+  await page.keyboard.press('Space');
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(waveforms).toEqual(['sine']);
+  for (let step = 0; step < 4; step += 1) await page.locator('#next').click();
+  await page.locator('#ship').click();
+  await expect.poll(async () => (await waveforms()).slice(-2)).toEqual(['triangle', 'sine']);
+});

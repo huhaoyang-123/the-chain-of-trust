@@ -107,7 +107,7 @@ export function createChapterFour({ root, advance, rewind, restart, focus }) {
       lines: [locked ? `封条内刻着：${ruleName(run.rules)}。这只柜按原字行事。` :
         '长老把三块薄铁片搁在你面前。“先试。贴封条以前，刻错的字还来得及换。”', feeWords],
       extra: tools,
-      controls: [locked ? next('回看封条 →') : button('部署并封柜', deploy)],
+      controls: [locked ? next('回看封条 →') : button('部署并封柜', deploy, { sound: 'seal' })],
     });
   }
 

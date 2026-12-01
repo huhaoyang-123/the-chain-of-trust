@@ -9,11 +9,12 @@ export function element(tag, text = '', className = '') {
   return node;
 }
 
-export function button(label, action, { id = '', disabled = false } = {}) {
+export function button(label, action, { id = '', disabled = false, sound } = {}) {
   const node = element('button', label, 'choice');
   node.type = 'button';
   node.id = id;
   node.disabled = disabled;
+  if (sound) node.dataset.sound = sound;
   node.addEventListener('click', action);
   return node;
 }
