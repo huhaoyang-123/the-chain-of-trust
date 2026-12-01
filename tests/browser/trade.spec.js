@@ -861,3 +861,32 @@ test('plays interaction cues and keeps sound muted after reload', async ({ page 
   await page.locator('#ship').click();
   await expect.poll(async () => (await waveforms()).slice(-2)).toEqual(['triangle', 'sine']);
 });
+
+test('loops music across pages and remembers its own toggle', async ({ page }) => {
+  await page.goto('/');
+  const track = page.locator('#background-music');
+  const music = page.getByRole('button', { name: '音乐', exact: true });
+  const sound = page.getByRole('button', { name: '音效', exact: true });
+  const playing = () => track.evaluate(audio => !audio.paused && audio.currentTime > 0);
+
+  expect(await track.evaluate(audio => audio.paused && audio.loop)).toBe(true);
+  await page.locator('#start').click();
+  await expect.poll(playing).toBe(true);
+  const position = await track.evaluate(audio => audio.currentTime);
+  await page.locator('#next').click();
+  await expect.poll(() => track.evaluate(audio => audio.currentTime)).toBeGreaterThan(position);
+
+  await sound.click();
+  await expect.poll(playing).toBe(true);
+  await music.click();
+  await expect(music).toHaveAttribute('aria-pressed', 'false');
+  expect(await track.evaluate(audio => audio.paused)).toBe(true);
+
+  await page.reload();
+  await page.locator('#start').click();
+  await expect(music).toHaveAttribute('aria-pressed', 'false');
+  expect(await track.evaluate(audio => audio.paused)).toBe(true);
+  await music.click();
+  await expect.poll(playing).toBe(true);
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+});

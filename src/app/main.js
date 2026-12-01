@@ -17,6 +17,7 @@ import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.
 import { createRandom } from '../simulation/random.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { markTradeChoice, formatWalletDelta, merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
+import { installMusic } from '../ui/music.js';
 import { installSound } from '../ui/sound.js';
 import { chartGuide } from '../ui/chart-guide.js';
 import { image } from '../ui/noticeboard.js';
@@ -603,5 +604,6 @@ reduce.addEventListener('change', event => {
   else stopMotion();
 });
 
+installMusic($('background-music'), $('music-toggle'), $('start'));
 installSound($('sound-toggle'), document.querySelector('.shell'));
 reset();
