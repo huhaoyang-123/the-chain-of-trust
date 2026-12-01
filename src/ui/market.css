@@ -30,6 +30,8 @@ button:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
 .masthead { min-height: 57px; display: flex; align-items: center; gap: 20px; color: #ded9c9; }
 .brand { font: 700 22px var(--serif); letter-spacing: .16em; }
 .chapter { font-size: 12px; color: #c6c9bd; border-left: 1px solid #738078; padding-left: 20px; }
+.masthead-actions { margin-left: auto; display: flex; flex-shrink: 0; align-items: center; }
+.masthead-actions .text-button { margin-left: 0; }
 .text-button { margin-left: auto; min-height: 38px; padding: 4px 8px; color: inherit; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 4px; font-size: 13px; }
 .text-button:hover:not(:disabled) { text-decoration-thickness: 2px; }
 

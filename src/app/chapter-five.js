@@ -122,14 +122,14 @@ export function createChapterFive({ root, advance, rewind, focus }) {
       focus(winner === null ? id : 'verify-stone');
     }
     const controls = winner === null ? [
-      button('试磨一石', () => grind(false, 'try-stone'), { id: 'try-stone' }),
-      button('磨到命中', () => grind(true, 'grind-stone'), { id: 'grind-stone' }),
+      button('试磨一石', () => grind(false, 'try-stone'), { id: 'try-stone', sound: 'grind' }),
+      button('磨到命中', () => grind(true, 'grind-stone'), { id: 'grind-stone', sound: 'grind' }),
     ] : verified ? [next('看看做这门活的人 →')] : [
       button('验石', () => {
         verified = isWinningStone(winner);
         puzzle();
         focus('ledger-title');
-      }, { id: 'verify-stone' }),
+      }, { id: 'verify-stone', sound: 'confirm' }),
     ];
     frame({ title: current.shortLabel, lines: text['5-1'], extra: block, controls });
   }

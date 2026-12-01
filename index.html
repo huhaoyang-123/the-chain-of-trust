@@ -12,7 +12,10 @@
       <header class="masthead" id="masthead" hidden>
         <span class="brand">信任链</span>
         <span class="chapter" id="chapter-heading">第一章：陌生人的集市</span>
-        <button class="text-button" id="reset" type="button">重开本关</button>
+        <div class="masthead-actions">
+          <button class="text-button" id="sound-toggle" type="button" aria-label="音效" aria-pressed="true">音效：开</button>
+          <button class="text-button" id="reset" type="button">重开本关</button>
+        </div>
       </header>
 
       <main id="main">
@@ -38,7 +41,7 @@
             <div class="cover-title" id="cover-title">
               <h1>信任链</h1>
               <p lang="en">The Chain of Trust</p>
-              <button class="choice" id="start" type="button">开始游戏 <span aria-hidden="true">→</span></button>
+              <button class="choice" id="start" data-sound="start" type="button">开始游戏 <span aria-hidden="true">→</span></button>
             </div>
           </div>
 
@@ -59,8 +62,8 @@
             <div class="actions">
               <span class="action-prompt" id="action-prompt" hidden>你把什么放上石台？</span>
               <div class="options" id="choices" hidden>
-                <button class="choice" id="ship" type="button"><img src="/assets/level-one/bundle.webp" alt="">发货</button>
-                <button class="choice" id="stone" type="button"><img src="/assets/level-one/stone.webp" alt="">发石头</button>
+                <button class="choice" id="ship" data-sound="goods" type="button"><img src="/assets/level-one/bundle.webp" alt="">发货</button>
+                <button class="choice" id="stone" data-sound="stone" type="button"><img src="/assets/level-one/stone.webp" alt="">发石头</button>
               </div>
               <button class="choice subtle" id="skip" type="button" hidden>跳过动画</button>
               <button class="choice continue" id="next" type="button" hidden></button>

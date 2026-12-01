@@ -130,7 +130,7 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
         ...view,
         lines: [person.opening, firstWords[person.id]],
         controls: stored ? [next('查看这笔结果 →')] : [
-          button('发货', () => choose(page, SHIP)), button('发石头', () => choose(page, STONE)),
+          button('发货', () => choose(page, SHIP), { sound: 'goods' }), button('发石头', () => choose(page, STONE), { sound: 'stone' }),
           button('拒绝交易', () => choose(page, 'decline')),
         ],
       });
