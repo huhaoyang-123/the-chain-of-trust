@@ -305,7 +305,8 @@ th:first-child { text-align:left; }
 
 @media(max-width:720px) {
   .shell { width:calc(100% - 24px); margin-bottom:15px; }
-  .masthead { min-height:50px; gap:10px; }
+  .masthead { min-height:50px; gap:4px 10px; flex-wrap:wrap; }
+  .masthead-actions .text-button { padding-inline:5px; }
   .brand { font-size:18px; letter-spacing:.07em; white-space:nowrap; }
   .chapter { padding-left:9px; font-size:10px; }
   .text-button { font-size:12px; white-space:nowrap; }
