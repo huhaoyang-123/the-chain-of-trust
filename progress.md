@@ -12,6 +12,11 @@
 - 下一轮执行：[T0—T7](docs/development-plan.md)
 - 素材与许可证：[第三方清单](THIRD_PARTY_NOTICES.md)
 
+## 2026-12-01 macOS 双击启动
+
+- 从默认分支 `4f6dde5` 建立 `feat/mac-game-launcher`。新增可执行的 [Play.command](Play.command)，复用 `npm start` 安装依赖并打开浏览器。Windows 沿用 `dev.cmd`。
+- 已检查 Bash 语法，并通过入口启动本地服务、读取游戏封面 HTML。下一步在 macOS Finder 复核双击及浏览器自动打开。
+
 ## 2026-12-01 循环配乐
 
 - 从默认分支 `4f6dde5` 建立 `feat/background-music`。约 44 秒的原创配乐《集市晨雾》随生产构建打包，点击「开始游戏」后单轨循环。页眉分别记忆音乐与操作音效开关。
