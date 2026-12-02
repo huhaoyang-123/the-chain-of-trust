@@ -1,6 +1,6 @@
 const preferenceKey = 'chain-of-trust.music';
 
-export function installMusic(track, toggle, start) {
+export function installMusic(main, finale, toggle) {
   let enabled = true;
   try {
     enabled = localStorage.getItem(preferenceKey) !== 'off';
@@ -8,7 +8,9 @@ export function installMusic(track, toggle, start) {
     // When storage is unavailable, keep the preference for this page only.
   }
 
-  track.volume = .45;
+  main.volume = .45;
+  finale.volume = .42;
+  let track;
 
   function showPreference() {
     toggle.setAttribute('aria-pressed', String(enabled));
@@ -16,12 +18,11 @@ export function installMusic(track, toggle, start) {
   }
 
   function play() {
-    if (enabled && track.paused) track.play().catch(() => {
+    if (enabled && track?.paused) track.play().catch(() => {
       // Playback can be interrupted by a toggle or blocked by the browser.
     });
   }
 
-  start.addEventListener('click', play);
   toggle.addEventListener('click', () => {
     enabled = !enabled;
     showPreference();
@@ -31,7 +32,17 @@ export function installMusic(track, toggle, start) {
       // Keep the in-memory preference.
     }
     if (enabled) play();
-    else track.pause();
+    else track?.pause();
   });
   showPreference();
+  return function setScene(inGame, inFinale) {
+    const next = inGame ? (inFinale ? finale : main) : undefined;
+    if (track === next) return;
+    if (track) {
+      track.pause();
+      track.currentTime = 0;
+    }
+    track = next;
+    play();
+  };
 }
