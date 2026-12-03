@@ -45,6 +45,22 @@ test('records both actions and lets the latest and any red marks drive the two r
   assert.equal(crowdReaction([STONE, SHIP]), crowd[4]);
 });
 
+test('gives each shipment a distinct crowd reaction across all six trading rounds', () => {
+  for (let path = 0; path < 2 ** 6; path += 1) {
+    const moves = [];
+    const seen = new Set();
+    for (let round = 0; round < 6; round += 1) {
+      const move = path & (1 << round) ? STONE : SHIP;
+      moves.push(move);
+      const reaction = crowdReaction(moves);
+      if (move === STONE) continue;
+      assert.ok(reaction, `missing reaction for ${moves.join(', ')}`);
+      assert.ok(!seen.has(reaction), `repeated reaction for ${moves.join(', ')}`);
+      seen.add(reaction);
+    }
+  }
+});
+
 test('uses the same pairings for all four quarters in the two noticeboard markets', () => {
   const modes = [false, true].map(publicHistory => createMarket({ ...comparisonConfig, publicHistory }));
   const pairings = events => events.filter(event => event.type === 'tradeResolved')
