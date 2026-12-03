@@ -17,7 +17,6 @@ import { advanceQuarter, createMarket, settleTrade } from '../simulation/market.
 import { createRandom } from '../simulation/random.js';
 import { SHIP, STONE } from '../simulation/trade.js';
 import { markTradeChoice, formatWalletDelta, merchantArrival, merchantResponse, uncoverParcels } from '../ui/motion.js';
-import { installAmbience } from '../ui/ambience.js';
 import { installMusic } from '../ui/music.js';
 import { installSound } from '../ui/sound.js';
 import { chartGuide } from '../ui/chart-guide.js';
@@ -370,8 +369,7 @@ function goTo(index, withMotion = false) {
   stopMotion();
   marketGuide.close();
   const chapter = pages[index].chapter ?? 1;
-  updateAmbience(chapter, index === chapterStarts()[chapter - 1]);
-  updateMusic(index !== 0, index >= sandboxStart);
+  updateMusic(index !== 0, index >= sandboxStart, chapter, index === chapterStarts()[chapter - 1]);
   pageIndex = index;
   browsingChapter = (pages[index].chapter ?? 1) - 1;
   openedDirectory = false;
@@ -608,7 +606,6 @@ reduce.addEventListener('change', event => {
   else stopMotion();
 });
 
-const updateMusic = installMusic($('background-music'), $('finale-music'), $('music-toggle'));
-const updateAmbience = installAmbience($('sound-toggle'));
+const updateMusic = installMusic($('background-music'), $('finale-music'), $('season-music'), $('music-toggle'));
 installSound($('sound-toggle'), document.querySelector('.shell'));
 reset();

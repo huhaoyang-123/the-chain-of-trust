@@ -32,6 +32,12 @@ Vite 8.3.8（MIT）用于本地开发和构建，Playwright Test 1.65.1（Apache
 
 [CC BY-NC 4.0 官方条件](https://creativecommons.org/licenses/by-nc/4.0/) 包括署名、许可链接、改动说明和非商业限制。[Sampling+ 官方说明](https://creativecommons.org/licenses/sampling+/1.0/) 区分创作性采样与整件作品分发，并包含署名及推广限制；该许可已退役，不宜作为新素材首选。
 
+## 四季转场音乐
+
+春、夏、秋、冬四段使用 nanliu_music 的 [GUZHENG - instrument- Single Note - Sound](https://freesound.org/people/nanliu_music/sounds/847157/)（Freesound 录音 847157，2026-03-04 发布）。作者页标明 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)，无需署名。2026-12-03 核对授权与公开 HQ 预览文件 `847157_18537710-hq.mp3`，SHA-256 为 `5e0204e3f110922f9dc19b0f24d029406ec0bc0e0ae2eaa80e27682952eacacf`。
+
+项目取样后移调、编排、淡化并编码为 MP3。导入的四段成品是 `src/assets/season-spring.mp3`、`src/assets/season-summer.mp3`、`src/assets/season-autumn.mp3` 和 `src/assets/season-winter.mp3`。
+
 ## 后续导入时必须补齐
 
 每项实际导入记录填写：素材/库名称、作者、原始 URL、固定提交/版本、源路径、目标路径、许可及证据、修改内容、所需署名、核验日期、负责人、状态。文件名相似不能代替来源证明。

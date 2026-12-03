@@ -896,3 +896,42 @@ test('loops music across pages and remembers its own toggle', async ({ page }) =
   await expect.poll(playing).toBe(true);
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('plays the four seasonal phrases over the running music and restores the mix', async ({ page }) => {
+  test.setTimeout(45_000);
+  await page.addInitScript(() => {
+    window.seasonPlays = [];
+    document.addEventListener('playing', event => {
+      if (event.target.id === 'season-music') window.seasonPlays.push(event.target.currentSrc);
+    }, true);
+  });
+
+  await enterChapterFive(page);
+  const bed = page.locator('#background-music');
+  const cue = page.locator('#season-music');
+  const music = page.getByRole('button', { name: '音乐', exact: true });
+  const sound = page.getByRole('button', { name: '音效', exact: true });
+  const seasons = () => page.evaluate(() => window.seasonPlays.map(src => src.match(/season-([a-z]+)/)?.[1]));
+
+  await expect.poll(seasons).toEqual(['spring', 'summer', 'autumn', 'winter']);
+  await expect.poll(() => bed.evaluate(audio => audio.volume)).toBeLessThan(.25);
+  await sound.click();
+  expect(await cue.evaluate(audio => !audio.paused && !audio.loop)).toBe(true);
+  await next(page, '等等记账先生');
+  const before = await bed.evaluate(audio => audio.currentTime);
+  await expect.poll(() => cue.evaluate(audio => audio.ended), { timeout: 6500 }).toBe(true);
+  await expect.poll(() => bed.evaluate(audio => audio.volume)).toBeCloseTo(.45);
+  expect(await bed.evaluate(audio => !audio.paused && audio.currentTime > 0)).toBe(true);
+  expect(await bed.evaluate(audio => audio.currentTime)).not.toBe(before);
+  await expect.poll(seasons).toHaveLength(4);
+
+  await next(page, '重开本关');
+  await expect.poll(seasons).toHaveLength(5);
+  await music.click();
+  expect(await cue.evaluate(audio => audio.paused)).toBe(true);
+  expect(await bed.evaluate(audio => audio.paused)).toBe(true);
+  await next(page, '等等记账先生');
+  await next(page, '重开本关');
+  expect(await cue.evaluate(audio => audio.paused)).toBe(true);
+  expect(await seasons()).toHaveLength(5);
+});
