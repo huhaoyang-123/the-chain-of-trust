@@ -157,7 +157,11 @@ export function createChapterTwo({ root, random, advance, restart, focus, isActi
       ...view,
       event: shown,
       walletDelta: player.delta,
-      lines: [resultLine(merchant, event)],
+      lines: [
+        resultLine(merchant, event),
+        ...(round === opening.lineup.length - 1 && player.move === SHIP
+          ? [crowdReaction(noticeMarks(snapshot, PLAYER_ID))] : []),
+      ],
       extra: payment,
       controls: [next(round === 5 ? '听长老推演 →' : '下一位 →')],
     });

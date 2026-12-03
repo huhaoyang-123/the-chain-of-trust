@@ -222,13 +222,16 @@ async function enterChapterTwo(page) {
 const chapterTwo = page => page.locator('#chapter-two');
 const playerMarks = page => chapterTwo(page).getByRole('img', { name: /还没有记录|发货|发石头/ }).first();
 
-async function playNoticeTrades(page, moves) {
+async function playNoticeTrades(page, moves, reactions) {
   let balance;
+  const prose = chapterTwo(page).locator('.chapter-prose');
   for (const [index, move] of moves.entries()) {
+    if (reactions && index > 0) await expect(prose.first()).toContainText(reactions[index - 1]);
     await chapterTwo(page).locator('.notice-character').evaluate(image => image.decode());
     await next(page, new RegExp(`^${move}$`));
     await expect(chapterTwo(page).getByRole('status')).toContainText('双方各添了一格');
     balance = await chapterTwo(page).locator('.notice-wallet').innerText();
+    if (reactions && index === moves.length - 1) await expect(prose.last()).toContainText(reactions[index]);
     await chapterTwo(page).locator('.notice-parcel').evaluateAll(images => Promise.all(images.map(image => image.decode())));
     await next(page, index < 5 ? '下一位' : '听长老推演');
   }
@@ -323,7 +326,10 @@ test('plays the noticeboard, red-ink choice and three actual seal checks', async
 test('preserves a clean public record and reaches summer on a narrow screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await enterChapterTwo(page);
-  await playNoticeTrades(page, Array(6).fill('发货'));
+  await playNoticeTrades(page, Array(6).fill('发货'), [
+    '你名下的第一格还泛着湿光', '一位挎篮的妇人', '下回赶集，你还来吗',
+    '挪开了半空的竹篮', '就听见有人叫你的名字', '六个绿格挨得很近',
+  ]);
   await chapterTwo(page).getByRole('button', { name: '查看解析' }).click();
   const guide = chartPanel(chapterTwo(page));
   await expect(guide).toContainText('每轮配对也相同');

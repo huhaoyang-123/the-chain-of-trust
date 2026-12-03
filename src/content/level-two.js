@@ -98,6 +98,23 @@ export const crowd = [
   "你的名字后面，红格还在，只是后面续上了绿格。有人看了很久，终于走过来，什么也没说，把包裹放上了石台。"
 ];
 
+const cleanShipmentReactions = [
+  "记账先生落了笔。你名下的第一格还泛着湿光。一个拎篮子的人走过，脚步慢了一下。",
+  crowd[3],
+  "摆摊的人隔着石台问你：“下回赶集，你还来吗？”问完又低头理起包绳，像是随口说的。",
+  "有人在你常站的石台旁挪开了半空的竹篮。原先只够放一只包裹的地方，空出了另一半。",
+  "你从柳树那边过来，还没走到牌前，就听见有人叫你的名字。这一回，他没低头认牌。",
+  "六个绿格挨得很近。记账先生抬手挡了一下风，等最后一格墨干透。",
+];
+
+const mixedShipmentReactions = [
+  crowd[4],
+  "记账先生把新绿写在末尾。有人顺着木纹把几格重新数了一遍，才从牌前让开。",
+  "有个商人抬起包裹，走了两步，又回头看了一眼。牌子上的红与绿，他都瞧见了。",
+  "先前那几格还在。有人把手里的包绳松开一点，站在石台边等你。",
+  "最后一格落了绿墨。记账先生搁下笔，旧的红墨和新添的绿，都留在原处。",
+];
+
 export const seasonStory = [
   "长老让四类商人带着公示牌，再做几个季度的生意：老好人，永远把货放上石台；骗子，永远放石头；以牙还牙的，头一回放货，往后对方怎样对他，他就怎样对对方；记仇者，一直放货，直到被骗一次，从此再不放货。",
   "**第 1 季**：骗子靠欺负老好人赚了几笔，欢天喜地。",
@@ -177,9 +194,8 @@ export function crowdReaction(moves) {
       ? crowd[0]
       : crowd[0].replace('添了第一格，是红色的', '添了第一枚红格');
   }
-  if (moves.includes(STONE) && moves.at(-2) === STONE && moves.at(-1) === SHIP) return crowd[4];
-  if (moves.length && moves.length - reds > reds) return crowd[3];
-  return '';
+  if (moves.at(-1) !== SHIP) return '';
+  return (reds ? mixedShipmentReactions[moves.length - 2] : cleanShipmentReactions[moves.length - 1]) ?? '';
 }
 
 export function meetingLines(merchant, market) {
