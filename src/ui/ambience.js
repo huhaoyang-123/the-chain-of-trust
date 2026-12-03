@@ -13,11 +13,11 @@ export function installAmbience(toggle) {
   toggle.addEventListener('click', () => cue.pause());
 
   return function setScene(chapter, entrance) {
-    if (chapter !== previousChapter || !entrance) cue.pause();
+    if (chapter !== previousChapter) cue.pause();
     const entered = chapter !== previousChapter || !atEntrance;
     previousChapter = chapter;
     atEntrance = entrance;
-    if (!entered || !entrance || !entrances[chapter] || toggle.getAttribute('aria-pressed') !== 'true') return;
+    if (!entered || !entrance || !cue.paused || !entrances[chapter] || toggle.getAttribute('aria-pressed') !== 'true') return;
     cue.src = entrances[chapter];
     cue.play().catch(() => {
       // Navigation or browser playback settings may interrupt the cue.
