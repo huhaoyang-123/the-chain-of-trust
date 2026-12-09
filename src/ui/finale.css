@@ -111,3 +111,47 @@
 @media (min-width: 851px) {
   .finale-stage[data-scene="return"] { aspect-ratio: 3 / 1; }
 }
+
+/* 终章结局印记：盖在结局画面上，三种结局各有配色，制造通关仪式感 */
+.ending-seal {
+  position: absolute; z-index: 2; top: 50%; left: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: clamp(104px, 15vw, 168px); aspect-ratio: 1; padding: 8px;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border: 3px double currentColor; border-radius: 50%;
+  color: #f6eddf; background: #7c3329cc;
+  box-shadow: 0 6px 26px #1c120c80, inset 0 0 0 5px #7c3329cc;
+  text-align: center; pointer-events: none;
+}
+.ending-seal[data-ending="prosper"] { color: #fff4d8; background: #6b4a1ecc; box-shadow: 0 6px 26px #1c120c80, inset 0 0 0 5px #6b4a1ecc; }
+.ending-seal[data-ending="quiet"] { color: #eef1e9; background: #43514bcc; box-shadow: 0 6px 26px #101a1480, inset 0 0 0 5px #43514bcc; }
+.ending-seal[data-ending="collapse"] { color: #f6e6e0; background: #5a2a2acc; box-shadow: 0 6px 26px #160a0a80, inset 0 0 0 5px #5a2a2acc; }
+.ending-seal-word {
+  font: 700 clamp(26px, 4vw, 44px)/1.05 var(--serif); letter-spacing: .12em;
+  text-shadow: 0 1px 2px #0006;
+}
+.ending-seal-title { margin-top: 3px; font: 650 12px/1.3 var(--serif); letter-spacing: .08em; }
+.ending-seal-ribbon {
+  margin-top: 6px; padding: 1px 7px; border: 1px solid currentColor; border-radius: 2px;
+  font-size: 11px; letter-spacing: .05em;
+}
+.ending-seal-ribbon[data-result="pass"] { color: #fff3d2; }
+.ending-seal-ribbon[data-result="fail"] { color: #f3d9d4; }
+
+/* 结算数据卡：把结局关键数字单独列出，收束通关信息 */
+.ending-settlement { margin-top: 14px; padding: 10px 14px 12px; border: 1px solid #a09879; background: #f0e8d3; }
+.ending-settlement-title { margin: 0 0 6px; font: 700 17px var(--serif); color: #31453c; }
+.ending-settlement-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px 24px; margin: 0; }
+.ending-settlement-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-bottom: 1px dotted #b6ae95; font-size: 13px; }
+.ending-settlement-facts dt { color: var(--muted); }
+.ending-settlement-facts dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+
+@media (max-width: 680px) {
+  .ending-seal { width: 92px; padding: 5px; border-width: 2px; }
+  .ending-seal-word { font-size: 24px; }
+  .ending-seal-title { font-size: 10px; }
+  .ending-seal-ribbon { font-size: 9px; margin-top: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ending-seal { transform: translate(-50%, -50%) rotate(-12deg); }
+}

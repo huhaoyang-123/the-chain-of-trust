@@ -3,13 +3,14 @@ import { button, element, image } from './noticeboard.js';
 export const percent = rate => `${Number((rate * 100).toFixed(1))}%`;
 export const signed = value => value > 0 ? `+${value}` : String(value).replace('-', '−');
 
-export function storyFrame(root, headingId, { title, lines = [], backdrop, extra, controls = [] }) {
+export function storyFrame(root, headingId, { title, lines = [], backdrop, extra, controls = [], stageOverlay }) {
   const nodes = [];
   if (backdrop) {
     const vista = element('div', '', 'notice-vista');
     const stage = element('div', '', 'notice-stage finale-stage');
     stage.dataset.scene = backdrop;
     stage.append(image(backdrop, 'notice-scenery', 'five'));
+    if (stageOverlay) stage.append(stageOverlay);
     vista.append(stage);
     nodes.push(vista);
   }

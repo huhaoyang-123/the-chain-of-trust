@@ -13,6 +13,10 @@ const challenges = {
   goods: '总有人把另一头晾到天黑。六季内至少实际退回一件逾时货，结算时柜里没有冻结的货，经营财富还得增加。',
 };
 const endingTitles = { prosper: '集市繁荣', quiet: '集市萧条', collapse: '集市崩溃' };
+// 三种结局各用一张独立画面：春日集市、雪夜仍在交货的空市、冰封的石台。
+// 尾声仍用 return.webp（背木箱的人走进雾里），与浏览器测试保持一致。
+const endingBackdrops = { prosper: 'spring', quiet: 'snow', collapse: 'winter' };
+const endingSeals = { prosper: '通关', quiet: '收摊', collapse: '终局' };
 const eventGuide = {
   refund: '留意退回的货。托管时写下的时限在这里起了作用，日落后原主能把货取回。',
   held: '留意留下的货。另一包没来，眼下的规则也没给这批货一个退回的时限。',
@@ -298,6 +302,41 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
     rewind(ruleIndex);
   }
 
+  function endingSeal(ending, passed) {
+    const seal = element('div', '', 'ending-seal');
+    seal.dataset.ending = ending;
+    seal.setAttribute('aria-label', `通关印记 · ${endingTitles[ending]}`);
+    seal.append(element('span', endingSeals[ending], 'ending-seal-word'));
+    seal.append(element('span', endingTitles[ending], 'ending-seal-title'));
+    if (passed !== null) {
+      const ribbon = element('span', passed ? '挑战达成' : '挑战未达成', 'ending-seal-ribbon');
+      ribbon.dataset.result = passed ? 'pass' : 'fail';
+      seal.append(ribbon);
+    }
+    return seal;
+  }
+
+  function endingSettlement(final) {
+    const card = element('section', '', 'ending-settlement');
+    card.setAttribute('aria-label', '结局结算');
+    card.append(element('p', '收摊结算', 'ending-settlement-title'));
+    const facts = element('dl', '', 'ending-settlement-facts');
+    const rows = [
+      ['集市结局', endingTitles[run.ending]],
+      ['经营财富', `${signed(run.operatingGain)} 铜币`],
+      ['末两季发货率', percent(run.recent)],
+      ['收摊总财富', `${final.wealth} 铜币`],
+      ['冻结货', `${final.frozen} 件`],
+    ];
+    for (const [label, value] of rows) {
+      const pair = element('div');
+      pair.append(element('dt', label), element('dd', value));
+      facts.append(pair);
+    }
+    card.append(facts);
+    return card;
+  }
+
   function endingPage() {
     if (!attempts.some(attempt => attempt.run === run)) {
       attempts.push({ scenario: draft.scenario, seed: draft.seed, run });
@@ -314,11 +353,13 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
       challengeResult.dataset.result = run.passed ? 'pass' : 'fail';
       extra.append(challengeResult);
     }
+    extra.append(endingSettlement(final));
     if (previous.length > 1) extra.append(ledgerTable('同一个集市的历次结果', ['次数', '经营财富', '最后两季互相发货', '结局'],
       previous.map(({ run: attempt }, index) =>
         [index + 1, signed(attempt.operatingGain), percent(attempt.recent), endingTitles[attempt.ending]])));
     frame({
-      title: endingTitles[run.ending], lines, extra, backdrop: run.ending === 'prosper' ? 'spring' : 'return',
+      title: endingTitles[run.ending], lines, extra, backdrop: endingBackdrops[run.ending],
+      stageOverlay: endingSeal(run.ending, run.passed),
       controls: [next('走到雾里 →'), button('重新布置集市', remodel)],
     });
   }
