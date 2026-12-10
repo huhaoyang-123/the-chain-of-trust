@@ -17,6 +17,23 @@ const endingTitles = { prosper: '集市繁荣', quiet: '集市萧条', collapse:
 // 尾声仍用 return.webp（背木箱的人走进雾里），与浏览器测试保持一致。
 const endingBackdrops = { prosper: 'spring', quiet: 'snow', collapse: 'winter' };
 const endingSeals = { prosper: '通关', quiet: '收摊', collapse: '终局' };
+// 结局收集进度：跨会话记住玩家见过的结局，鼓励换策略再玩一局
+const endingOrder = Object.keys(endingTitles);
+const endingStoreKey = 'the-chain-of-trust:endings';
+function unlockedEndings() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(endingStoreKey) ?? '[]');
+    return new Set(Array.isArray(stored) ? stored.filter(key => endingOrder.includes(key)) : []);
+  } catch {
+    return new Set();
+  }
+}
+function rememberEnding(ending) {
+  const seen = unlockedEndings();
+  seen.add(ending);
+  try { localStorage.setItem(endingStoreKey, JSON.stringify([...seen])); } catch { /* 隐私模式下忽略 */ }
+  return seen;
+}
 const eventGuide = {
   refund: '留意退回的货。托管时写下的时限在这里起了作用，日落后原主能把货取回。',
   held: '留意留下的货。另一包没来，眼下的规则也没给这批货一个退回的时限。',
@@ -316,24 +333,52 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
     return seal;
   }
 
-  function endingSettlement(final) {
+  function endingSettlement(final, lastRun) {
     const card = element('section', '', 'ending-settlement');
     card.setAttribute('aria-label', '结局结算');
     card.append(element('p', '收摊结算', 'ending-settlement-title'));
     const facts = element('dl', '', 'ending-settlement-facts');
     const rows = [
-      ['集市结局', endingTitles[run.ending]],
-      ['经营财富', `${signed(run.operatingGain)} 铜币`],
-      ['末两季发货率', percent(run.recent)],
-      ['收摊总财富', `${final.wealth} 铜币`],
-      ['冻结货', `${final.frozen} 件`],
+      ['集市结局', endingTitles[run.ending], null],
+      ['经营财富', `${signed(run.operatingGain)} 铜币`, lastRun ? run.operatingGain - lastRun.operatingGain : null],
+      ['末两季发货率', percent(run.recent), lastRun ? run.recent - lastRun.recent : null],
+      ['收摊总财富', `${final.wealth} 铜币`, null],
+      ['冻结货', `${final.frozen} 件`, null],
     ];
-    for (const [label, value] of rows) {
+    for (const [label, value, delta] of rows) {
       const pair = element('div');
-      pair.append(element('dt', label), element('dd', value));
+      const valueNode = element('dd', '', 'settlement-value');
+      valueNode.append(document.createTextNode(value));
+      if (delta !== null) {
+        const trend = element('span', `较上局 ${delta > 0 ? '↑' : delta < 0 ? '↓' : '—'} ${delta === 0 ? '持平' :
+          label === '末两季发货率' ? percent(Math.abs(delta)) : `${Math.abs(delta)} 铜币`}`, 'settlement-delta');
+        trend.dataset.dir = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+        valueNode.append(trend);
+      }
+      pair.append(element('dt', label), valueNode);
       facts.append(pair);
     }
     card.append(facts);
+    return card;
+  }
+
+  function endingProgress(seen) {
+    const card = element('section', '', 'ending-progress');
+    card.setAttribute('aria-label', '结局收集进度');
+    const title = element('p', '结局收集', 'ending-progress-title');
+    title.append(element('span', `${seen.size}/${endingOrder.length}`, 'ending-progress-count'));
+    card.append(title);
+    const row = element('div', '', 'ending-progress-row');
+    for (const key of endingOrder) {
+      const chip = element('span', seen.has(key) ? endingTitles[key] : '未解锁', 'ending-chip');
+      chip.dataset.ending = key;
+      chip.dataset.unlocked = seen.has(key) ? 'yes' : 'no';
+      row.append(chip);
+    }
+    card.append(row);
+    card.append(element('p', seen.size < endingOrder.length
+      ? '还有结局没见过：换个商人组合或规则，再摆一次石台。'
+      : '三种结局都走过了。石台上的每场天气，你都见过。', 'ending-progress-hint'));
     return card;
   }
 
@@ -341,8 +386,9 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
     if (!attempts.some(attempt => attempt.run === run)) {
       attempts.push({ scenario: draft.scenario, seed: draft.seed, run });
     }
+    const seen = rememberEnding(run.ending);
     const final = run.history.at(-1);
-    const outcome = Object.keys(endingTitles).indexOf(run.ending);
+    const outcome = endingOrder.indexOf(run.ending);
     const lines = [storyText(text['终-2'][outcome]),
       `第 ${final.quarter} 季收摊时有 ${final.wealth} 铜币。扣除新商人带来的本金，经营财富 ${signed(run.operatingGain)} 铜币。`];
     const previous = attempts.filter(attempt => attempt.scenario === draft.scenario && attempt.seed === draft.seed);
@@ -353,7 +399,8 @@ export function createSandbox({ root, advance, rewind, restartGame, focus }) {
       challengeResult.dataset.result = run.passed ? 'pass' : 'fail';
       extra.append(challengeResult);
     }
-    extra.append(endingSettlement(final));
+    extra.append(endingProgress(seen));
+    extra.append(endingSettlement(final, previous.length > 1 ? previous.at(-2).run : null));
     if (previous.length > 1) extra.append(ledgerTable('同一个集市的历次结果', ['次数', '经营财富', '最后两季互相发货', '结局'],
       previous.map(({ run: attempt }, index) =>
         [index + 1, signed(attempt.operatingGain), percent(attempt.recent), endingTitles[attempt.ending]])));
