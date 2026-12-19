@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#232d2b">
+    <link rel="icon" href="/assets/chain-seal.svg" type="image/svg+xml">
     <meta name="description" content="晨雾未散的集市里，五笔交易，一场关于信任的推演。">
     <title>信任链 · The Chain of Trust</title>
   </head>
@@ -13,6 +14,7 @@
         <span class="brand">信任链</span>
         <span class="chapter" id="chapter-heading">第一章：陌生人的集市</span>
         <div class="masthead-actions">
+          <button class="text-button" id="exit-landscape" type="button" hidden>退出全屏</button>
           <button class="text-button" id="music-toggle" type="button" aria-label="音乐" aria-pressed="true">音乐：开</button>
           <button class="text-button" id="sound-toggle" type="button" aria-label="音效" aria-pressed="true">音效：开</button>
           <button class="text-button" id="reset" type="button">重开本关</button>
@@ -40,9 +42,27 @@
             <div class="stage-air" aria-hidden="true"></div>
             <div class="stage-shade" aria-hidden="true"></div>
             <div class="cover-title" id="cover-title">
-              <h1>信任链</h1>
-              <p lang="en">The Chain of Trust</p>
-              <button class="choice" id="start" data-sound="start" type="button">开始游戏 <span aria-hidden="true">→</span></button>
+              <div class="cover-heading">
+                <h1>信任链<img src="/assets/chain-seal.svg" alt=""></h1>
+                <p lang="en">The Chain of Trust</p>
+              </div>
+              <div class="cover-footer">
+                <div class="cover-entry">
+                  <button class="choice" id="start" data-sound="start" type="button">开始游戏
+                    <svg width="28" height="16" viewBox="0 0 28 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <path d="M1 8h25m-7-6 7 6-7 6"/>
+                    </svg>
+                  </button>
+                  <span class="cover-duration">游戏时长 <time datetime="PT45M">45 分钟</time></span>
+                </div>
+                <dl class="cover-credits">
+                  <dt>游戏制作</dt>
+                  <dd>胡浩阳 · 李健仪 · 黄一橙</dd>
+                  <dt>特别鸣谢</dt>
+                  <dd><span>灵感源自 <span lang="en">Nicky Case</span> 的</span><wbr><a href="https://ncase.me/trust/" target="_blank" rel="noopener noreferrer" title="在新标签页打开原作">《<span lang="en">The Evolution of Trust</span>》<span aria-hidden="true">↗</span></a></dd>
+                  <dd><span>南京大学《区块链与创新思维》课程</span><wbr><span>提供学术指导</span></dd>
+                </dl>
+              </div>
             </div>
           </div>
 

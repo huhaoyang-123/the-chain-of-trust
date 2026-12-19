@@ -237,7 +237,7 @@ export function createChapterThree({ root, random, advance, restart, focus, bala
         : '押金要先从钱袋锁进木匣。守规交易两笔后原数取回，查到行骗就赔给受害者。拖动滑块，看四季后的集市。'],
       controls: [],
       extra: depositLab({
-        initial: selected, advanced: isAdvanced, locked: historical, getResults, width: root.clientWidth - 58,
+        initial: selected, advanced: isAdvanced, locked: historical, getResults,
         note: depositNarration, finish: advance,
         onChange: setting => { if (isAdvanced) advanced = setting; else basic = setting; },
       }),
