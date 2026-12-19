@@ -3,6 +3,9 @@ import '../ui/noticeboard.css';
 import '../ui/identities.css';
 import '../ui/cabinet.css';
 import '../ui/finale.css';
+import '../ui/cover.css';
+import '../ui/landscape.css';
+import { phoneLandscape } from '../ui/landscape.js';
 import { createChapterTwo } from './chapter-two.js';
 import { createChapterThree } from './chapter-three.js';
 import { createChapterFour } from './chapter-four.js';
@@ -333,6 +336,7 @@ function renderPage(withMotion) {
     return;
   }
   if (page.kind === 'cover') {
+    landscape.leave();
     showStage('cover');
     focus('start');
     return;
@@ -554,7 +558,11 @@ const marketGuide = chartGuide($('market-guide'), [
   },
 ]);
 
-$('start').addEventListener('click', () => advance());
+const landscape = phoneLandscape($('exit-landscape'));
+$('start').addEventListener('click', () => {
+  advance();
+  landscape.enter();
+});
 $('next').addEventListener('click', () => advance());
 $('reset').addEventListener('click', () => {
   if (pages[pageIndex].chapter === 6) restartSandbox();

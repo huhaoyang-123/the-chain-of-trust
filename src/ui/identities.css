@@ -69,7 +69,7 @@
 }
 .deposit-stats dd { font-size: 16px; }
 .deposit-graph { border: 1px solid #beb7a1; padding: 9px; background: #ebe6d4; }
-.deposit-plot { width: 100%; height: auto; display: block; max-width: 1050px; }
+.deposit-plot { width: 100%; height: 152px; display: block; max-width: 1050px; }
 .deposit-explainer { margin: 2px 0 3px; font-size: 12px; color: #4f5b4f; }
 .deposit-details .season-data { margin-top: 9px; }
 .deposit-table [data-selected] { background: #ded3b4; }

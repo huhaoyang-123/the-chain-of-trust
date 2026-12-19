@@ -81,16 +81,19 @@ export function coldLedger(run, through) {
   return grid;
 }
 
-function wealthPlot(results, deposit, width) {
-  const plot = element('canvas', '', 'deposit-plot');
-  plot.width = Math.min(1050, Math.max(200, width));
-  plot.height = 152;
+function drawWealth(plot, results, deposit) {
+  const width = plot.clientWidth;
+  if (!width) return;
+  const scale = window.devicePixelRatio || 1;
+  plot.width = Math.round(width * scale);
+  plot.height = Math.round(152 * scale);
   const ctx = plot.getContext('2d');
+  ctx.scale(scale, scale);
   const largest = Math.ceil(Math.max(...results.map(point => point.totalWealth)) / 100) * 100;
   const smallest = Math.floor(results[0].openingCapital / 100) * 100;
   const span = largest - smallest;
   const left = 39;
-  const right = plot.width - 13;
+  const right = width - 13;
   const x = index => left + (right - left) * (index / (results.length - 1));
   const y = wealth => 115 - (wealth - smallest) * 96 / span;
   ctx.font = '12px system-ui, sans-serif';
@@ -121,9 +124,6 @@ function wealthPlot(results, deposit, width) {
     ctx.fill();
     ctx.fillText(String(index), x(index) - (index === 10 ? 7 : 3), 135);
   }
-  plot.setAttribute('role', 'img');
-  plot.setAttribute('aria-label', '押金与市场总财富折线图，数据可在下方表格中查看');
-  return plot;
 }
 
 function sweepTable(results, selected) {
@@ -167,7 +167,7 @@ function sampleLedger(run) {
   return details;
 }
 
-export function depositLab({ initial, advanced, locked, getResults, onChange, finish, width, note }) {
+export function depositLab({ initial, advanced, locked, getResults, onChange, finish, note }) {
   const current = { ...initial };
   let results = getResults(current.capture);
   const lab = element('div', '', 'deposit-lab');
@@ -204,6 +204,17 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
   stats.setAttribute('aria-live', 'polite');
   const details = element('div', '', 'deposit-details');
   const graph = element('div', '', 'deposit-graph');
+  const plot = element('canvas', '', 'deposit-plot');
+  plot.setAttribute('role', 'img');
+  plot.setAttribute('aria-label', '押金与市场总财富折线图，数据可在下方表格中查看');
+  const expected = element('p', '', 'deposit-explainer');
+  graph.append(plot, expected);
+  // Rotating the screen must not reset the slider, open guide or ledger.
+  const resize = new ResizeObserver(() => {
+    if (!plot.isConnected) resize.disconnect();
+    else drawWealth(plot, results, current.deposit);
+  });
+  resize.observe(plot);
   const guideEntry = element('div');
   guideEntry.id = 'deposit-guide';
   const signal = element('p', '', 'deposit-signal');
@@ -271,8 +282,8 @@ export function depositLab({ initial, advanced, locked, getResults, onChange, fi
       measure('查获并赔付', `${captured} 次 · ${compensated} 铜币`),
       measure('骗一笔的预期收益', `${signed(run.expectedProfit)} 铜币`),
     );
-    const expected = element('p', `查获概率 ${capture}% × 押金 ${deposit} = 预期罚没 ${showNumber(capture * deposit / 100)} 枚。财富含仍留在门外的钱袋与待退押金。`, 'deposit-explainer');
-    graph.replaceChildren(wealthPlot(results, deposit, width), expected);
+    expected.textContent = `查获概率 ${capture}% × 押金 ${deposit} = 预期罚没 ${showNumber(capture * deposit / 100)} 枚。财富含仍留在门外的钱袋与待退押金。`;
+    drawWealth(plot, results, deposit);
     const recent = [...details.children].map(child => child.open);
     details.replaceChildren(sampleLedger(run), sweepTable(results, deposit));
     Array.from(details.children).forEach((child, index) => { child.open = recent[index] ?? false; });

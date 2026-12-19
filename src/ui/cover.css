@@ -1,0 +1,194 @@
+/* The cover fills the space above the directory, including on a return visit. */
+.shell:has(.masthead[hidden]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  margin: 0;
+}
+.masthead[hidden] + main { min-width: 0; overflow-y: auto; }
+.masthead[hidden] + main #theatre { height: 100%; }
+.stage[data-scene="cover"] {
+  --gold: #eccb92;
+  --inset: clamp(12px, 1.65vw, 32px);
+  height: auto;
+  min-height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  display: grid;
+}
+.stage[data-scene="cover"] .art-plane { height: 100%; top: 0; transform: none; }
+.stage[data-scene="cover"] .stage-air { display: block; }
+.stage[data-scene="cover"] .stage-shade {
+  background:
+    radial-gradient(ellipse 65% 36% at 32% 69%, #10231fd6, transparent 83%),
+    linear-gradient(90deg, #0f2323e8, #1a302f96 34%, #172e2f1f 70%, transparent);
+}
+.stage[data-scene="cover"]::after {
+  content: "";
+  position: absolute;
+  inset: var(--inset);
+  border: 1px solid #f1d9a766;
+  pointer-events: none;
+}
+.cover-title {
+  position: relative;
+  align-self: center;
+  min-width: 0;
+  padding: calc(var(--inset) + 20px) 8vw;
+  color: #faf0d8;
+  text-shadow: 0 2px 8px #10231f80;
+}
+.cover-heading { width: fit-content; font-size: clamp(64px, min(9.4vw, 17svh), 168px); }
+.cover-heading h1 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font: 700 1em/1.15 var(--serif);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.cover-heading img { width: .255em; transform: rotate(4deg); }
+.cover-heading p {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  margin: .45em 0 0 .18em;
+  font: 400 max(16px, .21em)/1.3 Georgia, serif;
+  letter-spacing: .13em;
+}
+.cover-heading p::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+.cover-footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2.5vw, 45px);
+  margin-top: clamp(35px, 8svh, 105px);
+  font-size: clamp(14px, 1.13vw, 19px);
+}
+.cover-entry { display: grid; place-items: center; gap: 14px; flex: none; }
+.cover-entry .choice {
+  gap: 1.15em;
+  padding: .8em 1.45em;
+  background: #f3e6c8;
+  color: #20302b;
+  border-color: #ffedc7;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 3px #f3e6c8, inset 0 0 0 4px #9e8862;
+  font: 700 1.18em/1.3 var(--serif);
+  letter-spacing: .12em;
+}
+.cover-entry .choice:is(:hover, :focus-visible) { background: #fff3d8; }
+.cover-entry .choice:focus-visible, .cover-credits a:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 4px;
+}
+.cover-duration { letter-spacing: .08em; color: #ede3cc; font-size: .92em; }
+.cover-duration time { margin-left: .3em; }
+.cover-credits {
+  margin: 0;
+  padding-left: clamp(20px, 2.5vw, 45px);
+  border-left: 1px solid #eace957d;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .25em 1.2em;
+  line-height: 1.7;
+  color: #f4efdf;
+}
+.cover-credits dt { color: var(--gold); letter-spacing: .12em; }
+.cover-credits dd { grid-column: 2; margin: 0; }
+.cover-credits dd > span { display: inline-block; }
+.cover-credits dd:first-of-type {
+  font: 500 1.1em/1.6 var(--serif);
+  letter-spacing: .08em;
+  margin-bottom: .3em;
+}
+.cover-credits a {
+  color: #ffedbf;
+  display: inline-block;
+  text-underline-offset: .26em;
+  text-decoration-color: #efd49aaf;
+}
+.cover-credits a:hover { color: white; text-decoration-color: currentColor; }
+.cover-credits [lang="en"] { font: 1.07em Georgia, serif; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover-heading { animation: ink-in 1s ease-out; }
+  .cover-heading img { animation: seal-in .45s .55s ease-out backwards; }
+  .cover-footer { animation: ink-in .85s ease-out; }
+  .cover-entry svg { transition: transform .3s ease; }
+  .cover-entry .choice:hover svg { transform: translateX(4px); }
+}
+@keyframes ink-in { from { opacity: .15; transform: translateY(8px); } }
+@keyframes seal-in { from { opacity: 0; transform: rotate(8deg) scale(1.45); } }
+
+/* Short windows still have room for the credits beside the entrance. */
+@media (max-width: 960px), (max-height: 540px) {
+  .cover-title { padding-inline: 6vw; }
+  .cover-footer { gap: 18px; font-size: 14px; margin-top: clamp(24px, 6svh, 42px); }
+  .cover-credits { padding-left: 18px; column-gap: .85em; }
+  .cover-entry .choice { padding: .65em 1.2em; }
+  .stage[data-scene="cover"] .stage-shade {
+    background: linear-gradient(0deg, #0d211fed, transparent 75%),
+                linear-gradient(90deg, #0f2323e3, #1a302f66 64%, transparent);
+  }
+}
+@media (max-width: 719px), (orientation: portrait) {
+  .cover-title {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(46px, 12svh, 130px) 6vw clamp(34px, 7svh, 90px);
+    gap: 60px;
+  }
+  .stage[data-scene="cover"] .stage-shade {
+    background: linear-gradient(#0f2323bb, #14282373 28%, transparent 43%, #122623d9 74%, #101f1ef7);
+  }
+  .cover-heading { font-size: clamp(55px, 17vw, 110px); }
+  .cover-heading p { font-size: max(14px, .21em); }
+  .cover-footer { margin: 0; flex-direction: column; gap: 23px; }
+  .cover-entry { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  .cover-credits {
+    border: 0;
+    border-top: 1px solid #eace957d;
+    padding: 17px 0 0;
+    grid-template-columns: auto;
+    text-align: center;
+    gap: 3px;
+  }
+  .cover-credits dd { grid-column: 1; }
+  .cover-credits dt { font-size: .9em; }
+  .cover-credits dd:first-of-type { margin-bottom: .65em; }
+}
+@media (max-width: 380px) {
+  .stage[data-scene="cover"] .stage-shade {
+    background: linear-gradient(#0f2323bb, #14282378 28%, #12262321 40%, #122623c2 56%, #101f1ef7);
+  }
+  .cover-footer { font-size: 13px; gap: 17px; }
+  .cover-entry .choice { gap: .6em; padding-inline: 1em; }
+  .cover-credits { padding-top: 12px; }
+}
+@media (min-width: 480px) and (max-width: 719px) and (orientation: landscape) {
+  .cover-title {
+    display: grid;
+    grid-template-columns: 38% minmax(0, 1fr);
+    align-content: center;
+    justify-items: center;
+    gap: 20px 4vw;
+    padding: 25px 5vw;
+    font-size: 13px;
+  }
+  .cover-heading { font-size: 9vw; }
+  .cover-heading p { font-size: 2.45vw; }
+  .cover-footer { display: contents; }
+  .cover-entry { display: grid; gap: 10px; }
+  .cover-credits { grid-area: 1 / 2 / 3 / 3; padding: 0 0 0 2vw; border: 0; border-left: 1px solid #eace957d; }
+  .stage[data-scene="cover"] .stage-shade { background: linear-gradient(90deg, #10252191, #102521cd); }
+}
